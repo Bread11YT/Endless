@@ -259,6 +259,31 @@ body.portrait #drop{top:calc(var(--mapb,300px) + 12px)}
 body.portrait #rot{top:calc(var(--mapb,300px) + 64px)}
 body.portrait #info{font-size:12.5px}
 body.portrait.sheet #sheet{height:min(360px,calc(100% - var(--mapb,300px) - 82px))}
+
+/* ===== древо знаний: масштаб; на телефоне древо на весь экран, описание всплывает ===== */
+.tview{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;gap:8px}
+.tscroll{touch-action:pan-x pan-y;overscroll-behavior:contain}
+.tin{width:max-content;margin:0 auto;padding:0 56px} /* поля, чтобы крайние узлы не прятались под кнопками масштаба */
+.tzoom{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+#tree .tzoom button{width:44px;height:44px;padding:0;font-size:24px;line-height:1}
+#tree .tdx{display:none}
+@media(max-width:700px),(max-height:560px){
+  #tree{gap:6px;padding-left:calc(env(safe-area-inset-left,0px) + 8px);padding-right:calc(env(safe-area-inset-right,0px) + 8px)}
+  #tree .th>button{min-height:40px;padding:4px 12px}
+  #tree .sm{flex:none;white-space:nowrap;overflow-x:auto;font-size:12px}
+  .chips{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  #tree .tdet{display:none;position:absolute;left:6px;right:6px;bottom:6px;max-height:calc(100% - 12px);overflow:auto;gap:8px;padding:10px;border-radius:12px}
+  #tree .open .tdet{display:flex}
+  #tree .tdet .pips{display:none}
+  #tree .tdx{display:block;flex:none;width:40px;height:40px;padding:0}
+  .tdd{font-size:15px;padding:6px 10px}
+  .tdn>div{padding:4px 8px}.tdn b{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #tree .sm{display:none}
+  #tree .tdet{left:auto;top:6px;width:min(320px,55%)}
+}
 </style>
 </head>
 <body>
@@ -562,13 +587,33 @@ function buyNode(id){
   S.gold-=nodeCost(n);KN.have[id]=rk(id)+1;if(id==='def1')S.lives+=2;
   renderTree();ui();
 }
-function toggleTree(){const el=$('tree');el.style.display=el.style.display==='flex'?'none':'flex';if(el.style.display==='flex')renderTree();ui()}
+const treeOpen=()=>$('tree').style.display==='flex';
+const treeCompact=()=>matchMedia('(max-width:700px),(max-height:560px)').matches;
+let TZ=0,TOPEN=false,TSHOW=false; // масштаб древа; открыто ли описание узла; подвинуть ли древо к выбранному узлу
+function zoomTree(sc,z,mx,my,anchor){ // меняет масштаб, удерживая точку древа под пальцами
+  const svg=sc.querySelector('svg'),vb=svg.viewBox.baseVal,box=sc.getBoundingClientRect();
+  if(mx===undefined){mx=sc.clientWidth/2;my=sc.clientHeight/2}
+  let r=svg.getBoundingClientRect();
+  const a=anchor||{x:(mx+box.left-r.left)/TZ,y:(my+box.top-r.top)/TZ};
+  TZ=Math.max(.35,Math.min(1.6,z));svg.setAttribute('width',vb.width*TZ);svg.setAttribute('height',vb.height*TZ);
+  r=svg.getBoundingClientRect();sc.scrollLeft+=r.left+a.x*TZ-box.left-mx;sc.scrollTop+=r.top+a.y*TZ-box.top-my;
+}
+function treeGestures(sc){ // один палец — обычная прокрутка, два — масштаб
+  let g=null;
+  const mid=t=>{const b=sc.getBoundingClientRect();return{x:(t[0].clientX+t[1].clientX)/2-b.left,y:(t[0].clientY+t[1].clientY)/2-b.top,d:Math.max(1,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY))}};
+  sc.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const m=mid(e.touches),r=sc.querySelector('svg').getBoundingClientRect(),b=sc.getBoundingClientRect();
+    g={d:m.d,z:TZ,a:{x:(m.x+b.left-r.left)/TZ,y:(m.y+b.top-r.top)/TZ}}},{passive:true});
+  sc.addEventListener('touchmove',e=>{if(!g||e.touches.length!==2)return;e.preventDefault();const m=mid(e.touches);zoomTree(sc,g.z*m.d/g.d,m.x,m.y,g.a)},{passive:false});
+  const end=e=>{if(e.touches.length<2)g=null};sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
+}
+function toggleTree(){const el=$('tree');el.style.display=el.style.display==='flex'?'none':'flex';TOPEN=false;if(el.style.display==='flex')renderTree();ui()}
 function refreshTree(){
   const g=$('tgold');if(g)g.textContent=S.gold;
   const sig=TREE.map(n=>nodeBuyable(n)?1:0).join('');if(sig!==SIG)renderTree();
 }
 function renderTree(){
-  const el=$('tree'),old=el.querySelector('.tscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0;
+  const el=$('tree'),old=el.querySelector('.tscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0,ocx=old?el.querySelector('.chips').scrollLeft:0;
+  if(!TZ)TZ=treeCompact()?.8:1;
   SIG=TREE.map(n=>nodeBuyable(n)?1:0).join('');el.textContent='';
   const h=document.createElement('div');h.className='th';
   h.innerHTML=`<b>${I.tree} Древо знаний</b><span class="gp">${I.coin} <b id="tgold">${S.gold}</b></span>`;
@@ -576,9 +621,11 @@ function renderTree(){
   const lim=document.createElement('div');lim.className='sm';lim.textContent=`Башни ${S.towers.length}/${maxTowers()} · Старты ${starts.length}/${maxStarts()} · Ловушки ${S.trapsOn.length}/${maxTraps()} · Жизни до ${maxLives()} · Макс. ур. башни ${maxLvl()}`;
   const ch=document.createElement('div');ch.className='chips';
   BRANCH.forEach((b,bi)=>{const ns=TREE.filter(n=>n.br===bi),got=ns.reduce((a,n)=>a+rk(n.id),0),tot=ns.reduce((a,n)=>a+n.max,0),r=ns.find(n=>!n.p),c=document.createElement('button');
-    c.className='chip';c.style.setProperty('--c',BCOL[bi]);c.innerHTML=`<i></i>${b}<small>${got}/${tot}</small>`;c.onclick=()=>{TSEL=r.id;GO=bi;renderTree()};ch.append(c)});
+    c.className='chip';c.style.setProperty('--c',BCOL[bi]);c.innerHTML=`<i></i>${b}<small>${got}/${tot}</small>`;c.onclick=()=>{TSEL=r.id;GO=bi;TOPEN=false;renderTree()};ch.append(c)});
   const sc=document.createElement('div');sc.className='tscroll';sc.innerHTML=treeSVG();
-  sc.onclick=e=>{const g=e.target.closest('.tn');if(g){TSEL=g.dataset.id;renderTree()}};
+  const tin=document.createElement('div');tin.className='tin';while(sc.firstChild)tin.append(sc.firstChild);sc.append(tin);
+  const sv=tin.firstChild,vb=sv.viewBox.baseVal;sv.setAttribute('width',vb.width*TZ);sv.setAttribute('height',vb.height*TZ);treeGestures(sc);
+  sc.onclick=e=>{const g=e.target.closest('.tn');if(g){TSEL=g.dataset.id;TOPEN=TSHOW=true;renderTree()}else if(TOPEN){TOPEN=false;renderTree()}};
   const n=TREE.find(x=>x.id===TSEL),r=rk(n.id),det=document.createElement('div');det.className='tdet';
   det.style.setProperty('--c',BCOL[n.br]);
   const eff=k=>k<=0?'—':n.d.replace(/\d+(?:\.\d+)?/,m=>String(Math.round(parseFloat(m)*k*100)/100));
@@ -588,10 +635,24 @@ function renderTree(){
   const bb=document.createElement('button');bb.className='go';
   bb.innerHTML=r>=n.max?'Максимум':!nodeOpen(n)?'Нужно: '+TREE.find(x=>x.id===n.p).name:`Купить — ${nodeCost(n)} ${I.coin}`;
   bb.disabled=!nodeBuyable(n);bb.onclick=()=>buyNode(n.id);det.append(bb);
-  el.append(h,lim,ch,sc,det);sc.scrollLeft=sx;sc.scrollTop=sy;
+  const x=document.createElement('button');x.className='tdx';x.innerHTML=I.close;x.setAttribute('aria-label','Закрыть описание');x.onclick=()=>{TOPEN=false;renderTree()};det.querySelector('.tdh').append(x);
+  const view=document.createElement('div');view.className='tview'+(TOPEN?' open':'');
+  const zm=document.createElement('div');zm.className='tzoom';
+  for(const [t,k,lab] of [['+',1.25,'Увеличить древо'],['−',.8,'Уменьшить древо']]){const zb=document.createElement('button');zb.textContent=t;zb.setAttribute('aria-label',lab);zb.onclick=()=>zoomTree(sc,TZ*k);zm.append(zb)}
+  view.append(sc,zm,det);el.append(h,lim,ch,view);ch.scrollLeft=ocx;
+  // запас прокрутки, чтобы узлы можно было вытащить из-под описания
+  const over=treeCompact()&&TOPEN,side=over&&det.offsetWidth<sc.clientWidth*.8;
+  if(over)tin.style[side?'paddingRight':'paddingBottom']=(side?det.offsetWidth:det.offsetHeight)+16+'px';
+  sc.scrollLeft=sx;sc.scrollTop=sy;
   if(!old)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
-  if(GO!==null){const g=geom(),rt=TREE.find(q=>q.br===GO&&!q.p);sc.scrollTo({left:g.pos[rt.id].x+g.ox-sc.clientWidth/2,top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});GO=null}
+  const g=geom(),at=q=>{const r=sv.getBoundingClientRect(),b=sc.getBoundingClientRect();return{x:r.left-b.left+(g.pos[q.id].x+g.ox)*TZ,y:r.top-b.top+(GY+g.pos[q.id].y*GS)*TZ}};
+  const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  if(GO!==null){const p=at(TREE.find(q=>q.br===GO&&!q.p));sc.scrollTo({left:sc.scrollLeft+p.x-sc.clientWidth/2,top:0,behavior:smooth});GO=null}
+  else if(TSHOW&&over){const p=at(n),w=sc.clientWidth-(side?det.offsetWidth+8:0),h2=sc.clientHeight-(side?0:det.offsetHeight+8),m=50*TZ;
+    const dx=p.x<m?p.x-m:p.x>w-m?p.x-(w-m):0,dy=p.y<m?p.y-m:p.y>h2-m?p.y-(h2-m):0;if(dx||dy)sc.scrollBy({left:dx,top:dy,behavior:smooth})}
+  TSHOW=false;
 }
+
 // ===== ГАЧА: башни выбиваются, а не покупаются =====
 const MERGE_DMG=1.8,MERGE_RANGE=1.1;const maxLvl=()=>5+rk('forge3'); // слияние двух башен одного типа и уровня: +1 уровень
 const ROAD_CHANCE=0.35; // шанс дропа одной клетки дороги за КАЖДЫЙ старт (как у башен)
@@ -794,6 +855,7 @@ if(document.fullscreenEnabled){const fs=document.createElement('button');fs.inne
 $('restart').onclick=reset;
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(treeOpen()){if(e.key==='Escape'||e.code==='KeyT')toggleTree();return}
   if(e.key==='Escape'){S.build=null;S.sel=null;S.merge=null;ui();return}
   const c=e.code,keys=Object.keys(TOWERS).filter(k=>FOUND[k]),click=id=>{const b=$(id);if(b)b.click()};
   if(/^Digit[1-9]$/.test(c)){const k=keys[+c.slice(5)-1];if(k&&((S.inv[k]||0)>0||S.build===k)){S.build=S.build===k?null:k;S.sel=null;ui()}}
@@ -862,8 +924,8 @@ function update(dt){
   if(S.queue.some(q=>q.length)){S.spawnT-=dt;if(S.spawnT<=0){S.queue.forEach((q,i)=>{if(q.length)spawn(q.pop(),i)});S.spawnT=Math.max(.35,.9-S.wave*.03)*(1+.06*rk('scout3'))}}
   for(const e of S.enemies){
     if(e.boss)bossTick(e,dt);
-    const d=ENEMIES[e.type],ox=e.x,oy=e.y;e.slow=Math.max(0,e.slow-dt);e.stun=Math.max(0,(e.stun||0)-dt);if(e.dotT>0){e.dotT-=dt;e.hp-=e.dot*dt}e.hit=Math.max(0,(e.hit||0)-dt);
-    const rkd=roadKind.get(Math.floor(e.x/CELL)+','+Math.floor(e.y/CELL));e.race=rkd==='race';if(rkd==='lava'){e.hp-=14*dt;if(!e.dot)e.dot=0;e.dotT=Math.max(e.dotT||0,.2)}
+    const d=ENEMIES[e.type],ox=e.x,oy=e.y;e.slow=Math.max(0,e.slow-dt);e.stun=Math.max(0,(e.stun||0)-dt);if(e.dotT>0){e.dotT-=dt;e.hp-=e.dot*dt;if(e.dotT<=0)e.dot=0}e.fxT=Math.max(0,(e.fxT||0)-dt);e.hit=Math.max(0,(e.hit||0)-dt);
+    const rkd=roadKind.get(Math.floor(e.x/CELL)+','+Math.floor(e.y/CELL));e.race=rkd==='race';if(rkd==='lava'){e.hp-=14*dt;e.fxT=.2}
     let mv=d.speed*(1-.03*rk('def2'))*(e.slow>0?e.slowF:1)*(e.stun>0?0:1)*(rkd==='mud'?.7:rkd==='race'?1.35:1)*(e.spm||1)*dt;
     while(mv>0&&e.wp<e.pts.length){
       const p=e.pts[e.wp],dx=p.x-e.x,dy=p.y-e.y,dist=Math.hypot(dx,dy);
@@ -871,14 +933,15 @@ function update(dt){
       else{e.x+=dx/dist*mv;e.y+=dy/dist*mv;mv=0}
     }
     if(e.x!==ox||e.y!==oy)e.a=Math.atan2(e.y-oy,e.x-ox);
-    if(e.wp>=e.pts.length){e.dead=true;if(Math.random()<.05*rk('def4'))addFx({k:'txt',x:e.x,y:e.y-14,txt:'Щит!',c:'#9bd36a',life:.9,vy:-26});else{S.lives-=e.boss?5:1;$('lives').textContent=Math.max(0,S.lives);S.flash=.6;hurtHud();burst(e.x,e.y,'#e45a4a',8,90,.5);if(S.lives<=0)gameOver(false)}}
+    if(e.wp>=e.pts.length){e.dead=true;if(Math.random()<.05*rk('def4'))addFx({k:'txt',x:e.x,y:e.y-14,txt:'Щит!',c:'#9bd36a',life:.9,vy:-26});else{S.lives-=e.boss?5:1;$('lives').textContent=Math.max(0,S.lives);S.flash=.6;hurtHud();burst(e.x,e.y,'#e45a4a',8,90,.5);if(S.lives<=0&&!S.over)gameOver(false)}}
   }
+  if(S.over)return; // проиграли в этом кадре: ни наград, ни дропа за волну
   for(const tr of S.trapsOn){
     const d=TRAPS[tr.k],RM=tr.rm*(1+.08*rk('trapr'));tr.cd=Math.max(0,tr.cd-dt);
     const inn=S.enemies.filter(e=>!e.dead&&Math.hypot(e.x-tr.x,e.y-tr.y)<=d.r*RM);if(!inn.length)continue;
     const bonus=(1+.12*rk('trap2'))*tr.pw,hurtT=(e,v)=>{e.hp-=v*bonus;e.hit=.1};
     if(d.slow){const sl=Math.max(.15,d.slow*Math.pow(.85,tr.lvl-1));for(const e of inn){e.slowF=e.slow>0?Math.min(e.slowF,sl):sl;e.slow=Math.max(e.slow,.25)}}
-    else if(d.dps){for(const e of inn){e.hp-=d.dps*bonus*(1+.12*rk('acid1'))*dt;if(!e.dot)e.dot=0;e.dotT=Math.max(e.dotT||0,.25);if(Math.random()<dt*2)burst(e.x,e.y,'#9be85a',1,30,.4)}}
+    else if(d.dps){for(const e of inn){e.hp-=d.dps*bonus*(1+.12*rk('acid1'))*dt;e.fxT=.25;if(Math.random()<dt*2)burst(e.x,e.y,'#9be85a',1,30,.4)}}
     else if(tr.cd<=0){
       tr.cd=d.cd*(1-.06*rk('trap3'));
       if(d.splash){for(const e of S.enemies)if(!e.dead&&Math.hypot(e.x-tr.x,e.y-tr.y)<=d.splash*RM){hurtT(e,d.dmg);if(d.stun)e.stun=Math.max(e.stun||0,d.stun+.15*rk('stun2'))}const bc=tr.k==='shock'?'#7ec8ff':'#ffb040';addFx({k:'ring',x:tr.x,y:tr.y,r:d.splash*RM,life:.4,c:bc});burst(tr.x,tr.y,tr.k==='shock'?'#bfe6ff':'#ff9a3a',16,130,.5);if(tr.k!=='shock')burst(tr.x,tr.y,'#555',8,70,.7)}
@@ -1209,7 +1272,7 @@ function drawTrap(k,x,y,tr){
 }
 function drawEnemy(e){
   const d=ENEMIES[e.type],r=d.r,a=e.a||0,y=e.y+Math.sin(T*10+e.x*.05)*1.5,
-    col=e.hit>0?'#fff':e.slow>0?'#8fd0ea':e.dotT>0?'#a6d45c':d.color;
+    col=e.hit>0?'#fff':e.slow>0?'#8fd0ea':e.dotT>0||e.fxT>0?'#a6d45c':d.color;
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(e.x,e.y+r*.85,r,r*.4,0,0,7);ctx.fill();
   if(e.boss){ctx.strokeStyle=`rgba(${e.sc||'255,210,90'},${.55+.3*Math.sin(T*5)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,r+6+Math.sin(T*5)*2,0,7);ctx.stroke()}
   if(e.sc){ctx.strokeStyle=`rgba(${e.sc},.9)`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+r*.85,r+3,r*.4+2,0,0,7);ctx.stroke()}
@@ -1459,7 +1522,7 @@ function zoomAbout(nz,ax,ay){const b=viewBox(),z=VZ.z;nz=Math.max(1,Math.min(VZ.
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!S.paused)for(let i=0;i<S.speed;i++)update(dt);
+  if(!S.paused&&!treeOpen())for(let i=0;i<S.speed;i++)update(dt);
   draw();requestAnimationFrame(loop);
 }
 function drawBg(){ // продолжение карты: та же трава и ёлки, в том же масштабе, что и поле
