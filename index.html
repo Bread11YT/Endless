@@ -284,6 +284,52 @@ body.portrait.sheet #sheet{height:min(360px,calc(100% - var(--mapb,300px) - 82px
   #tree .sm{display:none}
   #tree .tdet{left:auto;top:6px;width:min(320px,55%)}
 }
+
+/* ===== v5: горизонтальный режим на телефоне ===== */
+#turn{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#f1efe6;background:radial-gradient(ellipse at center,#243424,#0c120c)}
+body.turn #turn{display:flex}
+#turn svg{width:96px;height:96px;fill:none;stroke:#ffe9a0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:turnrot 2.8s ease-in-out infinite}
+@keyframes turnrot{0%,15%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){#turn svg{animation:none;transform:rotate(-90deg)}}
+#turn b{font-size:22px}
+#turn p{margin:0;max-width:320px;color:#c8d2c0;font-size:15px;line-height:1.4}
+#turn button{min-height:48px;padding:10px 22px;font-size:16px;font-weight:bold;background:var(--accent);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:10px}
+#turn button.ghost{min-height:40px;padding:6px 14px;font-size:14px;font-weight:normal;background:transparent;color:#c8d2c0;border-color:rgba(255,255,255,.2)}
+@media(orientation:landscape) and (max-height:520px){
+  /* карта уже занимает всю высоту; панели уходят в свободные поля по бокам, чтобы не закрывать клетки */
+  #top{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:3px;max-width:none}
+  #top span{font-size:12px;padding:2px 8px}
+  #tr{flex-direction:column;align-items:flex-end;gap:4px}
+  #tr button{min-height:38px;min-width:42px;font-size:15px;padding:2px 8px}
+  #bar{flex-direction:column;align-items:flex-start;justify-content:flex-end;top:auto;right:auto;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);gap:4px}
+  #bar button{min-height:40px;min-width:42px;font-size:18px;padding:2px 8px}
+  #bar #next{position:fixed;left:auto;margin:0;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px);font-size:15px;padding:6px 14px}
+  #tools{left:calc(env(safe-area-inset-left,0px) + 62px);bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+  #info{bottom:calc(env(safe-area-inset-bottom,0px) + 6px);max-width:calc(100% - 340px);font-size:12px;padding:4px 10px}
+  #drop{top:calc(env(safe-area-inset-top,0px) + 6px);font-size:13px;padding:3px 10px}
+  #tools button{min-height:40px;padding:2px 10px}
+  #spmodal{width:min(660px,calc(100% - 180px));max-height:calc(100% - 12px);padding:8px}
+  #splist{grid-template-columns:repeat(5,1fr);gap:6px}
+  #spmodal .spc{padding:6px 4px;gap:3px}
+  #spmodal .spc svg{width:40px;height:40px}
+  /* инвентарь: компактная панель между боковыми колонками; после выбора предмета она сама закрывается */
+  #sheet{transform:none;left:calc(env(safe-area-inset-left,0px) + 80px);right:calc(env(safe-area-inset-right,0px) + 132px);width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);max-height:calc(100% - 12px);flex-direction:column;overflow:hidden;padding:6px 8px}
+  body.sheet #sheet{display:flex;height:auto;max-height:min(250px,calc(100% - 12px))}
+  #invh{margin-bottom:2px}
+  #sheet #invtabs{margin:4px 0 6px;gap:6px}
+  #sheet #invtabs button{flex-direction:row;min-height:38px;padding:3px 6px;gap:6px;font-size:13px;border-radius:10px}
+  #sheet #invtabs .ui{width:20px;height:20px}
+  #sheet #invtabs .tcn{position:static;min-width:0;padding:0 6px;border:0}
+  #sheet #inv{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  #inv button{min-height:72px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-aspect-ratio:17/9){
+  /* экран почти 16:9: свободных полей мало, поэтому панели чуть меньше и прозрачнее */
+  #top span{font-size:11px;padding:1px 6px}
+  #top{gap:2px}
+  #tr button,#bar button{min-width:38px;min-height:36px;font-size:15px;opacity:.88}
+  #bar #next{min-height:40px;font-size:14px;padding:4px 10px}
+}
 </style>
 </head>
 <body>
@@ -306,6 +352,7 @@ body.portrait.sheet #sheet{height:min(360px,calc(100% - var(--mapb,300px) - 82px
 <div id="sheet"><div id="invh"><span><i data-i="bag"></i> Инвентарь</span><span id="invc"></span><button id="sheetx" aria-label="Закрыть"><i data-i="close"></i></button></div><div id="inv"></div></div>
 <div id="bar"></div>
 <div id="rot">Карту можно увеличить щипком двумя пальцами или кнопкой-лупой. Или поверни телефон горизонтально</div>
+<div id="turn"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="48" rx="4"/><path d="M29 51h6"/><path d="M50 18a22 22 0 0 1 0 28M46 22a16 16 0 0 1 0 20" opacity=".6"/></svg><b>Поверните телефон</b><p>В горизонтальном режиме карта занимает весь экран, а управление не закрывает поле. Пока вы в вертикальном режиме, игра стоит на паузе.</p><button id="turnGo">Включить горизонтальный режим</button><button class="ghost" id="turnStay">Играть вертикально</button></div>
 <div id="tree"></div>
 <div id="over"><div id="overT"></div><button class="go" id="restart">Играть снова</button></div>
 <script>
@@ -796,7 +843,7 @@ function ui(){scheduleSave();
   } else if(MAPT[S.build]){info.textContent=MAPT[S.build]}
   else if(TRAPS[S.build]){const d=TRAPS[S.build];info.textContent=`${d.name} (${RARITY[d.rarity].n} ловушка): ${d.info}. Ставь на клетку дороги. Тап по такой же ловушке усиливает её (нужно копий в запасе = её уровень).`}
   else if(S.build){const d=TOWERS[S.build];info.textContent=`${d.name} (${RARITY[d.rarity].n}): урон ${d.dmg}, дальность ${d.range}${d.splash?', по площади':''}${d.slow?', замедляет':''}${d.dot?', поджигает/травит':''}${d.chain?', цепная молния':''}${d.stun?', оглушает':''}${d.gold?', приносит золото':''}${d.pierce?', пробивает строй':''}`}
-  else info.textContent=pathsOk?'Открой инвентарь (слева внизу), выбери башню и тапни по свободной клетке. Больше стартов — чаще дроп. Лишние башни из запаса усиливают такие же на поле.':(!end?'Поставь финиш.':starts.length?'Не все старты соединены с финишем — соедини их дорогой.':'Поставь хотя бы один старт.');
+  else info.textContent=pathsOk?'Открой инвентарь (слева), выбери башню и тапни по свободной клетке. Больше стартов — чаще дроп. Лишние башни из запаса усиливают такие же на поле.':(!end?'Поставь финиш.':starts.length?'Не все старты соединены с финишем — соедини их дорогой.':'Поставь хотя бы один старт.');
 }
 const upCost=t=>Math.round(TOWERS[t.type].cost*0.7*t.lvl);
 
@@ -1522,7 +1569,7 @@ function zoomAbout(nz,ax,ay){const b=viewBox(),z=VZ.z;nz=Math.max(1,Math.min(VZ.
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!S.paused&&!treeOpen())for(let i=0;i<S.speed;i++)update(dt);
+  if(!S.paused&&!treeOpen()&&!document.body.classList.contains('turn'))for(let i=0;i<S.speed;i++)update(dt);
   draw();requestAnimationFrame(loop);
 }
 function drawBg(){ // продолжение карты: та же трава и ёлки, в том же масштабе, что и поле
@@ -1547,7 +1594,26 @@ function drawBg(){ // продолжение карты: та же трава и
   const gl=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.hypot(w,h)*.55);gl.addColorStop(0,'rgba(0,0,0,0)');gl.addColorStop(1,'rgba(0,12,2,.55)');
   g.fillStyle=gl;g.fillRect(0,0,w,h);
 }
-function fit(){viewReset();const k=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px';document.body.classList.toggle('portrait',innerHeight>innerWidth);document.documentElement.style.setProperty('--mapb',(cv.offsetTop+cv.offsetHeight)+'px');drawBg()}
+// ===== горизонтальный режим: на телефоне в вертикали показываем подсказку и ставим игру на паузу =====
+var portraitOk=false; // игрок нажал «Играть вертикально»; сбрасывается, когда телефон повернули
+function updateTurn(){
+  const need=matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth;
+  if(!need)portraitOk=false;
+  document.body.classList.toggle('turn',need&&!portraitOk);
+  try{if(!need&&TGW&&typeof TGW.lockOrientation==='function'&&TGW.isVersionAtLeast('8.0'))TGW.lockOrientation()}catch(e){} // Telegram: не даём вернуться в вертикаль случайно
+}
+function goLandscape(){ // Android Chrome умеет блокировать ориентацию в полноэкранном режиме; на iOS остаётся подсказка «поверните»
+  try{
+    const el=document.documentElement;
+    if(TGW&&typeof TGW.requestFullscreen==='function'&&TGW.isVersionAtLeast('8.0'))TGW.requestFullscreen();
+    else if(el.requestFullscreen&&!document.fullscreenElement)
+      el.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock?screen.orientation.lock('landscape'):0).catch(()=>{});
+    else if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});
+  }catch(e){}
+}
+$('turnGo').onclick=goLandscape;
+$('turnStay').onclick=()=>{portraitOk=true;updateTurn()};
+function fit(){viewReset();const k=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px';document.body.classList.toggle('portrait',innerHeight>innerWidth);updateTurn();document.documentElement.style.setProperty('--mapb',(cv.offsetTop+cv.offsetHeight)+'px');drawBg()}
 addEventListener('resize',fit);addEventListener('orientationchange',fit);fit();
 defaultMap();reset();bootSave().catch(e=>{console.warn(e);bootDone=true}).then(()=>requestAnimationFrame(loop));
 </script>
