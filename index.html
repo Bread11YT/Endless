@@ -123,9 +123,11 @@ body.sheet #info{display:none}
 #tree .sm{color:#a9b39f;margin:0;font-size:13px}
 .chips{display:flex;gap:4px 5px;flex-wrap:wrap;padding:2px 0}
 .chip{flex:0 0 auto;font-size:12px;padding:1px 9px 1px 7px;min-height:30px;border-radius:999px;border:2px solid color-mix(in srgb,var(--c) 60%,transparent)!important}
+.chip.sel{background:color-mix(in srgb,var(--c) 24%,rgba(18,24,18,.95))!important;border-color:var(--c)!important;box-shadow:0 0 10px color-mix(in srgb,var(--c) 35%,transparent)}
 .chip i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c)}
 .chip small{color:#a9b39f;margin-left:3px}
-.tscroll{flex:1;min-height:0;overflow:auto;border-radius:14px;border:3px solid #5e4a30;box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 4px 0 rgba(0,0,0,.3);background:radial-gradient(rgba(180,230,140,.07) 1px,transparent 1.5px) 0 0/24px 24px,radial-gradient(ellipse at 50% 0,#2a4030,#0d140e 80%)}
+.tscroll{flex:1;min-height:0;overflow:auto;cursor:grab;border-radius:14px;border:3px solid #5e4a30;box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 4px 0 rgba(0,0,0,.3);background:radial-gradient(rgba(180,230,140,.07) 1px,transparent 1.5px) 0 0/24px 24px,radial-gradient(ellipse at 50% 0,#2a4030,#0d140e 80%)}
+.tscroll.drag{cursor:grabbing}
 .tscroll svg{display:block;margin:0 auto}
 .tscroll text{fill:#e8eadf;font:600 11px "Trebuchet MS",Verdana,sans-serif;text-anchor:middle;pointer-events:none}
 .tscroll .nl{paint-order:stroke;stroke:#0b100b;stroke-width:3.5px;stroke-linejoin:round}
@@ -172,9 +174,13 @@ body.sheet #info{display:none}
 .idesc{display:flex;gap:10px;align-items:flex-start;flex:1 0 100%;text-align:left}
 .idesc img{width:42px;height:42px;flex:none}
 .idesc div{line-height:1.35}
-#spmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 16px));max-height:80vh;overflow:auto;z-index:11;display:none;background:rgba(14,20,14,.96);color:#f1efe6;border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:10px}
+#spbackdrop{position:fixed;inset:0;z-index:10;display:none;background:rgba(0,0,0,.5);backdrop-filter:blur(2px)}
+#spbackdrop.open{display:block}
+#spmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,calc(100% - 16px));max-height:82vh;overflow:auto;z-index:11;display:none;background:rgba(14,20,14,.96);color:#f1efe6;border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:12px;box-shadow:0 16px 42px rgba(0,0,0,.65)}
 #spmodal.open{display:block}
-#spmodal .sph{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+body.spopen #info{display:none}
+#spmodal .sph{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:4px}
+#spmodal .spnote{font-size:12px;color:#9eb09a;margin-bottom:8px}
 #spmodal .spr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
 #spmodal small{color:#b9c4b5}
 #spmodal .spr{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;margin-top:8px}
@@ -183,10 +189,11 @@ body.sheet #info{display:none}
 #spmodal .spr button{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:16px;padding:8px 12px}
 #spmodal .spr button .ui{width:20px;height:20px}
 #spmodal .spr svg.ic{flex:none}
-#splist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-#spmodal .spc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border:2px solid transparent;border-bottom-width:4px;border-radius:10px;background:rgba(255,255,255,.08);color:#f1efe6}
+#splist{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+#spmodal .spc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px 8px;border:2px solid rgba(255,255,255,.1);border-bottom-width:4px;border-radius:10px;background:rgba(255,255,255,.08);color:#f1efe6;text-align:center}
 #spmodal .spc:disabled{opacity:.5}
-#spmodal .spc .nm{font-weight:bold}
+#spmodal .spc .nm{font-weight:bold;font-size:14px}
+#spmodal .spc .spd{font-size:11.5px;line-height:1.28;color:#c2ccb9;flex:1;display:flex;align-items:center}
 #spmodal .spc .pr{display:flex;gap:5px;align-items:center;font-size:16px;font-weight:bold}
 #spmodal .spc .pr .ui{width:20px;height:20px}
 #spmodal .spc .spn{min-height:14px}
@@ -267,14 +274,17 @@ body.portrait.sheet #sheet{height:min(360px,calc(100% - var(--mapb,300px) - 82px
 .tzoom{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
 #tree .tzoom button{width:44px;height:44px;padding:0;font-size:24px;line-height:1}
 #tree .tdx{display:none}
+#tree .tpill{display:none}
 @media(max-width:700px),(max-height:560px){
   #tree{gap:6px;padding-left:calc(env(safe-area-inset-left,0px) + 8px);padding-right:calc(env(safe-area-inset-right,0px) + 8px)}
   #tree .th>button{min-height:40px;padding:4px 12px}
-  #tree .sm{flex:none;white-space:nowrap;overflow-x:auto;font-size:12px}
+  #tree .sm{flex:none;font-size:11.5px;line-height:1.3;white-space:normal}
   .chips{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  #tree .tdet{display:none;position:absolute;left:6px;right:6px;bottom:6px;max-height:calc(100% - 12px);overflow:auto;gap:8px;padding:10px;border-radius:12px}
+  #tree .tdet{display:none;position:absolute;left:6px;right:6px;bottom:6px;max-height:min(48%,calc(100% - 12px));overflow:auto;gap:8px;padding:10px;border-radius:12px}
   #tree .open .tdet{display:flex}
+  #tree .tpill{display:flex;align-items:center;gap:6px;position:absolute;right:10px;bottom:10px;min-height:38px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(28,22,14,.94);border:2px solid var(--c);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #tree .open .tpill{display:none}
   #tree .tdet .pips{display:none}
   #tree .tdx{display:block;flex:none;width:40px;height:40px;padding:0}
   .tdd{font-size:15px;padding:6px 10px}
@@ -282,7 +292,7 @@ body.portrait.sheet #sheet{height:min(360px,calc(100% - var(--mapb,300px) - 82px
 }
 @media(orientation:landscape) and (max-height:560px){
   #tree .sm{display:none}
-  #tree .tdet{left:auto;top:6px;width:min(320px,55%)}
+  #tree .tdet{left:auto;top:6px;max-height:calc(100% - 12px);width:min(320px,55%)}
 }
 
 /* ===== v5: горизонтальный режим на телефоне ===== */
@@ -308,10 +318,11 @@ body.turn #turn{display:flex}
   #info{bottom:calc(env(safe-area-inset-bottom,0px) + 6px);max-width:calc(100% - 340px);font-size:12px;padding:4px 10px}
   #drop{top:calc(env(safe-area-inset-top,0px) + 6px);font-size:13px;padding:3px 10px}
   #tools button{min-height:40px;padding:2px 10px}
-  #spmodal{width:min(660px,calc(100% - 180px));max-height:calc(100% - 12px);padding:8px}
+  #spmodal{width:min(700px,calc(100% - 140px));max-height:calc(100% - 12px);padding:8px}
   #splist{grid-template-columns:repeat(5,1fr);gap:6px}
   #spmodal .spc{padding:6px 4px;gap:3px}
-  #spmodal .spc svg{width:40px;height:40px}
+  #spmodal .spc .spd{font-size:10px}
+  #spmodal .spc svg{width:38px;height:38px}
   /* инвентарь: компактная панель между боковыми колонками; после выбора предмета она сама закрывается */
   #sheet{transform:none;left:calc(env(safe-area-inset-left,0px) + 80px);right:calc(env(safe-area-inset-right,0px) + 132px);width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);max-height:calc(100% - 12px);flex-direction:column;overflow:hidden;padding:6px 8px}
   body.sheet #sheet{display:flex;height:auto;max-height:min(250px,calc(100% - 12px))}
@@ -467,7 +478,7 @@ function bossTick(e,dt){
   else if(b.ab==='armor')e.stun=0;
   else if(b.ab==='shield'&&e.abT<=0){e.abT=8;e.shield=e.max*.2;addFx({k:'ring',x:e.x,y:e.y,r:44,life:.45,c:'#9fe3ff'})}
 }
-function bossLoot(e){let k;for(let i=0;i<80;i++){k=pull(e.rr||1);if(TOWERS[k].rarity!=='common')break}S.inv[k]=(S.inv[k]||0)+1;S.drops++;FOUND[k]=1;addFx({k:'txt',x:e.x,y:e.y-34,txt:'Босс побеждён! '+TOWERS[k].name,c:'#f2c14e',life:1.8,vy:-18});addFx({k:'ring',x:e.x,y:e.y,r:70,life:.6,c:'#ffd24a'});burst(e.x,e.y,'#ffd24a',30,160,.9)}
+function bossLoot(e){let k;for(let i=0;i<80;i++){k=pull(e.rr||1);if(TOWERS[k].rarity!=='common')break}if(TOWERS[k].rarity==='common'){const p=Object.keys(TOWERS).filter(x=>TOWERS[x].rarity!=='common');k=p[Math.floor(Math.random()*p.length)]}S.inv[k]=(S.inv[k]||0)+1;S.drops++;FOUND[k]=1;addFx({k:'txt',x:e.x,y:e.y-34,txt:'Босс побеждён! '+TOWERS[k].name,c:'#f2c14e',life:1.8,vy:-18});addFx({k:'ring',x:e.x,y:e.y,r:70,life:.6,c:'#ffd24a'});burst(e.x,e.y,'#ffd24a',30,160,.9)}
 const NEWDRAW={
   drill(){dot(ctx,-2,0,10,'#6b7480');ctx.fillStyle='#c9d0da';ctx.beginPath();ctx.moveTo(26,0);ctx.lineTo(8,-6);ctx.lineTo(8,6);ctx.fill();ctx.strokeStyle='#5a626e';ctx.lineWidth=1.5;for(let i=0;i<3;i++){const x=10+i*5+((T*30)%5);ctx.beginPath();ctx.moveTo(x,-5+i);ctx.lineTo(x-3,5-i);ctx.stroke()}dot(ctx,-4,-3,3.5,'#9aa4b2')},
   gatling(){dot(ctx,-2,0,10,'#555d66');ctx.fillStyle='#2e3338';for(const q of[-4,0,4]){rr(ctx,2,q-1.6,20,3.2,1.5);ctx.fill()}dot(ctx,3,0,5,'#8a929c');dot(ctx,-4,-3,3,'#b5bcc6')},
@@ -529,9 +540,9 @@ const TREE=[ // [id, ветка, название, эффект за ранг, �
   ['frost2',7,'Стужа','+0.3 с к длительности замедления',2,5,'frost1'],
   ['frost3',7,'Ледяной шок','+6% урона по замедленным врагам',4,5,'frost2'],
   ['frost4',7,'Заморозка','Мороз: 3% шанс остановить врага на 1 с',5,4,'frost1'],
-  ['forge1',8,'Горн','+6% урона при слиянии и усилении',2,4,null],
-  ['forge2',8,'Закалка','+4% дальности при слиянии и усилении',2,4,'forge1'],
-  ['forge4',8,'Переплавка','8% шанс вернуть башню в инвентарь при слиянии',4,4,'forge2'],
+  ['forge1',8,'Горн','+6% урона при усилении',2,4,null],
+  ['forge2',8,'Закалка','+4% дальности при усилении',2,4,'forge1'],
+  ['forge4',8,'Переплавка','8% шанс вернуть копию в инвентарь при усилении',4,4,'forge2'],
   ['forge3',8,'Мастер-кузнец','+1 к максимальному уровню башен',10,3,'forge1'],
   ['scout1',9,'Разведка','враги на 2% слабее (здоровье)',2,5,null],
   ['scout2',9,'Уязвимость','+3% урона по всем врагам',3,5,'scout1'],
@@ -606,20 +617,21 @@ function layout(){
   BRANCH.forEach((b,bi)=>{const r=TREE.find(n=>n.br===bi&&!n.p);place(r,0,left);left+=wid(r.id)+.5});
   return{pos,w:left*CW};
 }
-const GY=44,GS=108,ph=(p,o=0)=>`-${(((performance.now()/1000+o)%p)).toFixed(2)}s`; // фаза анимации по общим часам
+const GY=52,GS=112,GTOP=24,ph=(p,o=0)=>`-${(((performance.now()/1000+o)%p)).toFixed(2)}s`; // фаза анимации по общим часам
 
-function geom(){const L=layout(),W=Math.max(L.w+40,340),my=Math.max(...TREE.map(n=>L.pos[n.id].y));return{pos:L.pos,W,H:GY+my*GS+70,ox:(W-L.w)/2,hx:W/2}}
+function geom(){const L=layout(),W=Math.max(L.w+140,340),my=Math.max(...TREE.map(n=>L.pos[n.id].y));return{pos:L.pos,W,H:GY+GTOP+my*GS+95,ox:(W-L.w)/2,hx:W/2}}
 function treeSVG(){
-  const{pos,W,H,ox,hx}=geom(),X=n=>pos[n.id].x+ox,Y=n=>GY+pos[n.id].y*GS,by=id=>TREE.find(n=>n.id===id);
+  const{pos,W,H,ox,hx}=geom(),X=n=>pos[n.id].x+ox,Y=n=>GY+GTOP+pos[n.id].y*GS,by=id=>TREE.find(n=>n.id===id);
   const vine=(x1,y1,x2,y2,c,on,fl)=>{const m=(y1+y2)/2,d=`M${x1} ${y1}C${x1} ${m},${x2} ${m},${x2} ${y2}`;
     return `<path d="${d}" class="vw"/><path d="${d}" stroke="${c}" class="vc${on?' on':''}"/>`+(fl?`<path d="${d}" stroke="#fff" class="vf" style="animation-delay:${ph(1.1)}"/>`:'')};
   let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="hg"><stop offset="0" stop-color="#7dffb0" stop-opacity=".5"/><stop offset="1" stop-color="#3ac870" stop-opacity="0"/></radialGradient><radialGradient id="ng" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#34503a"/><stop offset="1" stop-color="#111812"/></radialGradient></defs>`;
   for(let i=0;i<26;i++)o+=`<circle class="ff" cx="${(i*131+37)%W}" cy="${(i*197+53)%H}" r="${1.2+i%3*.5}" style="animation-delay:${ph(5,i*.7)}"/>`;
   TREE.forEach(n=>{const p=n.p&&by(n.p),fl=nodeBuyable(n);
-    o+=p?vine(X(p),Y(p)+30,X(n),Y(n)-30,BCOL[n.br],rk(p.id)>0,fl&&rk(p.id)>0):vine(hx,GY+26,X(n),Y(n)-30,BCOL[n.br],true,false)});
+    if(p)o+=vine(X(p),Y(p)+30,X(n),Y(n)-30,BCOL[n.br],rk(p.id)>0,fl&&rk(p.id)>0);
+    else o+=vine(hx,GY+26,X(n),Y(n)-74,BCOL[n.br],true,fl)+vine(X(n),Y(n)-50,X(n),Y(n)-30,BCOL[n.br],true,fl)});
   o+=`<circle cx="${hx}" cy="${GY}" r="50" fill="url(#hg)"/><circle cx="${hx}" cy="${GY}" r="26" fill="#14201a" class="hr"/><circle cx="${hx}" cy="${GY}" r="31" class="hr2" style="animation-delay:${ph(14)}"/><g transform="translate(${hx} ${GY})" class="ic" style="fill:none;stroke:#8dffb8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M0 11V0M0 4L-6-2M0 1L6-5M0-9Q-9-9-9-2Q-9 3 0 3Q9 3 9-2Q9-9 0-9Z"/></g>`;
-  BRANCH.forEach((b,bi)=>{const r=TREE.find(n=>n.br===bi&&!n.p);
-    o+=`<g transform="translate(${X(r)} ${Y(r)-48})"><rect x="-46" y="-12" width="92" height="24" rx="12" class="bp" stroke="${BCOL[bi]}"/><g class="ic" transform="translate(-31 0) scale(.55)" style="fill:none;stroke:${BCOL[bi]};stroke-width:3;stroke-linecap:round;stroke-linejoin:round">${ICO[r.id]}</g><text x="7" y="4" class="bpt">${b}</text></g>`});
+  BRANCH.forEach((b,bi)=>{const r=TREE.find(n=>n.br===bi&&!n.p),pw=Math.max(96,b.length*8+38),ix=-pw/2+15,tx=10;
+    o+=`<g transform="translate(${X(r)} ${Y(r)-62})"><rect x="${-pw/2}" y="-12" width="${pw}" height="24" rx="12" class="bp" stroke="${BCOL[bi]}"/><g class="ic" transform="translate(${ix} 0) scale(.55)" style="fill:none;stroke:${BCOL[bi]};stroke-width:3;stroke-linecap:round;stroke-linejoin:round">${ICO[r.id]}</g><text x="${tx}" y="4" class="bpt">${b}</text></g>`});
   TREE.forEach(n=>{
     const r=rk(n.id),st=r>=n.max?'max':nodeBuyable(n)?'buy':nodeOpen(n)?'open':'lock',w=n.name.split(' '),ln=w.length>1?[w[0],w.slice(1).join(' ')]:[n.name];
     o+=`<g class="tn ${st}${TSEL===n.id?' sel':''}" data-id="${n.id}" transform="translate(${X(n)} ${Y(n)})" style="--c:${BCOL[n.br]}"><circle r="38" fill="rgba(0,0,0,0)"/><circle class="gl" r="34" style="animation-delay:${ph(1.6)}"/><circle class="wd" r="30"/><circle class="bg" r="24"/><circle class="trk" r="27"/>`
@@ -636,7 +648,7 @@ function buyNode(id){
 }
 const treeOpen=()=>$('tree').style.display==='flex';
 const treeCompact=()=>matchMedia('(max-width:700px),(max-height:560px)').matches;
-let TZ=0,TOPEN=false,TSHOW=false; // масштаб древа; открыто ли описание узла; подвинуть ли древо к выбранному узлу
+let TZ=0,TOPEN=false,TSHOW=false,TDARG=false,TMD=null; // масштаб древа; открыто ли описание узла; подвинуть ли древо; был ли перетащен скролл мышью
 function zoomTree(sc,z,mx,my,anchor){ // меняет масштаб, удерживая точку древа под пальцами
   const svg=sc.querySelector('svg'),vb=svg.viewBox.baseVal,box=sc.getBoundingClientRect();
   if(mx===undefined){mx=sc.clientWidth/2;my=sc.clientHeight/2}
@@ -645,15 +657,19 @@ function zoomTree(sc,z,mx,my,anchor){ // меняет масштаб, удерж
   TZ=Math.max(.35,Math.min(1.6,z));svg.setAttribute('width',vb.width*TZ);svg.setAttribute('height',vb.height*TZ);
   r=svg.getBoundingClientRect();sc.scrollLeft+=r.left+a.x*TZ-box.left-mx;sc.scrollTop+=r.top+a.y*TZ-box.top-my;
 }
-function treeGestures(sc){ // один палец — обычная прокрутка, два — масштаб
+addEventListener('pointermove',e=>{if(!TMD)return;const dx=e.clientX-TMD.x,dy=e.clientY-TMD.y;if(!TMD.m&&Math.hypot(dx,dy)>5){TMD.m=true;TMD.sc.classList.add('drag')}if(TMD.m){TMD.sc.scrollLeft=TMD.sl-dx;TMD.sc.scrollTop=TMD.st-dy}});
+{const mup=()=>{if(!TMD)return;if(TMD.m){TDARG=true;setTimeout(()=>TDARG=false,60)}TMD.sc.classList.remove('drag');TMD=null};
+addEventListener('pointerup',mup);addEventListener('pointercancel',mup)}
+function treeGestures(sc){ // один палец — прокрутка, два — масштаб, мышь — перетаскивание
   let g=null;
   const mid=t=>{const b=sc.getBoundingClientRect();return{x:(t[0].clientX+t[1].clientX)/2-b.left,y:(t[0].clientY+t[1].clientY)/2-b.top,d:Math.max(1,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY))}};
   sc.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const m=mid(e.touches),r=sc.querySelector('svg').getBoundingClientRect(),b=sc.getBoundingClientRect();
     g={d:m.d,z:TZ,a:{x:(m.x+b.left-r.left)/TZ,y:(m.y+b.top-r.top)/TZ}}},{passive:true});
   sc.addEventListener('touchmove',e=>{if(!g||e.touches.length!==2)return;e.preventDefault();const m=mid(e.touches);zoomTree(sc,g.z*m.d/g.d,m.x,m.y,g.a)},{passive:false});
   const end=e=>{if(e.touches.length<2)g=null};sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
+  sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)TMD={sc,x:e.clientX,y:e.clientY,sl:sc.scrollLeft,st:sc.scrollTop,m:false}});
 }
-function toggleTree(){const el=$('tree');el.style.display=el.style.display==='flex'?'none':'flex';TOPEN=false;if(el.style.display==='flex')renderTree();ui()}
+function toggleTree(){const el=$('tree');el.style.display=el.style.display==='flex'?'none':'flex';TOPEN=!treeCompact()||innerHeight>=600;if(el.style.display==='flex')renderTree();ui()}
 function refreshTree(){
   const g=$('tgold');if(g)g.textContent=S.gold;
   const sig=TREE.map(n=>nodeBuyable(n)?1:0).join('');if(sig!==SIG)renderTree();
@@ -662,18 +678,19 @@ function renderTree(){
   const el=$('tree'),old=el.querySelector('.tscroll'),sx=old?old.scrollLeft:0,sy=old?old.scrollTop:0,ocx=old?el.querySelector('.chips').scrollLeft:0;
   if(!TZ)TZ=treeCompact()?.8:1;
   SIG=TREE.map(n=>nodeBuyable(n)?1:0).join('');el.textContent='';
+  const selN=TREE.find(x=>x.id===TSEL);
   const h=document.createElement('div');h.className='th';
   h.innerHTML=`<b>${I.tree} Древо знаний</b><span class="gp">${I.coin} <b id="tgold">${S.gold}</b></span>`;
   const cb=document.createElement('button');cb.textContent='Закрыть';cb.onclick=toggleTree;h.append(cb);
   const lim=document.createElement('div');lim.className='sm';lim.textContent=`Башни ${S.towers.length}/${maxTowers()} · Старты ${starts.length}/${maxStarts()} · Ловушки ${S.trapsOn.length}/${maxTraps()} · Жизни до ${maxLives()} · Макс. ур. башни ${maxLvl()}`;
   const ch=document.createElement('div');ch.className='chips';
   BRANCH.forEach((b,bi)=>{const ns=TREE.filter(n=>n.br===bi),got=ns.reduce((a,n)=>a+rk(n.id),0),tot=ns.reduce((a,n)=>a+n.max,0),r=ns.find(n=>!n.p),c=document.createElement('button');
-    c.className='chip';c.style.setProperty('--c',BCOL[bi]);c.innerHTML=`<i></i>${b}<small>${got}/${tot}</small>`;c.onclick=()=>{TSEL=r.id;GO=bi;TOPEN=false;renderTree()};ch.append(c)});
+    c.className='chip'+(selN.br===bi?' sel':'');c.style.setProperty('--c',BCOL[bi]);c.innerHTML=`<i></i>${b}<small>${got}/${tot}</small>`;c.onclick=()=>{TSEL=r.id;GO=bi;TOPEN=true;renderTree()};ch.append(c)});
   const sc=document.createElement('div');sc.className='tscroll';sc.innerHTML=treeSVG();
   const tin=document.createElement('div');tin.className='tin';while(sc.firstChild)tin.append(sc.firstChild);sc.append(tin);
   const sv=tin.firstChild,vb=sv.viewBox.baseVal;sv.setAttribute('width',vb.width*TZ);sv.setAttribute('height',vb.height*TZ);treeGestures(sc);
-  sc.onclick=e=>{const g=e.target.closest('.tn');if(g){TSEL=g.dataset.id;TOPEN=TSHOW=true;renderTree()}else if(TOPEN){TOPEN=false;renderTree()}};
-  const n=TREE.find(x=>x.id===TSEL),r=rk(n.id),det=document.createElement('div');det.className='tdet';
+  sc.onclick=e=>{if(TDARG)return;const g=e.target.closest('.tn');if(g){TSEL=g.dataset.id;TOPEN=TSHOW=true;renderTree()}else if(TOPEN&&treeCompact()){TOPEN=false;renderTree()}};
+  const n=selN,r=rk(n.id),det=document.createElement('div');det.className='tdet';
   det.style.setProperty('--c',BCOL[n.br]);
   const eff=k=>k<=0?'—':n.d.replace(/\d+(?:\.\d+)?/,m=>String(Math.round(parseFloat(m)*k*100)/100));
   det.innerHTML=`<div class="tdh"><span class="tdi"><svg class="tdsv" viewBox="-12 -12 24 24">${ICO[n.id]}</svg></span><div class="tdt"><b>${n.name}</b><small>ветка «${BRANCH[n.br]}»</small></div><span class="pips">${Array.from({length:n.max},(_,i)=>`<i class="pp${i<r?' on':''}"></i>`).join('')}</span></div>`
@@ -683,18 +700,22 @@ function renderTree(){
   bb.innerHTML=r>=n.max?'Максимум':!nodeOpen(n)?'Нужно: '+TREE.find(x=>x.id===n.p).name:`Купить — ${nodeCost(n)} ${I.coin}`;
   bb.disabled=!nodeBuyable(n);bb.onclick=()=>buyNode(n.id);det.append(bb);
   const x=document.createElement('button');x.className='tdx';x.innerHTML=I.close;x.setAttribute('aria-label','Закрыть описание');x.onclick=()=>{TOPEN=false;renderTree()};det.querySelector('.tdh').append(x);
+  const pill=document.createElement('button');pill.className='tpill';pill.style.setProperty('--c',BCOL[n.br]);
+  pill.innerHTML=`<span>${n.name} (${r}/${n.max})</span><span>${r>=n.max?'Макс.':nodeCost(n)+' '+I.coin}</span>`;
+  pill.onclick=()=>{TOPEN=true;TSHOW=true;renderTree()};
   const view=document.createElement('div');view.className='tview'+(TOPEN?' open':'');
   const zm=document.createElement('div');zm.className='tzoom';
   for(const [t,k,lab] of [['+',1.25,'Увеличить древо'],['−',.8,'Уменьшить древо']]){const zb=document.createElement('button');zb.textContent=t;zb.setAttribute('aria-label',lab);zb.onclick=()=>zoomTree(sc,TZ*k);zm.append(zb)}
-  view.append(sc,zm,det);el.append(h,lim,ch,view);ch.scrollLeft=ocx;
+  view.append(sc,zm,pill,det);el.append(h,lim,ch,view);ch.scrollLeft=ocx;
   // запас прокрутки, чтобы узлы можно было вытащить из-под описания
   const over=treeCompact()&&TOPEN,side=over&&det.offsetWidth<sc.clientWidth*.8;
   if(over)tin.style[side?'paddingRight':'paddingBottom']=(side?det.offsetWidth:det.offsetHeight)+16+'px';
   sc.scrollLeft=sx;sc.scrollTop=sy;
-  if(!old)sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;
-  const g=geom(),at=q=>{const r=sv.getBoundingClientRect(),b=sc.getBoundingClientRect();return{x:r.left-b.left+(g.pos[q.id].x+g.ox)*TZ,y:r.top-b.top+(GY+g.pos[q.id].y*GS)*TZ}};
+  const g=geom(),at=q=>{const r=sv.getBoundingClientRect(),b=sc.getBoundingClientRect();return{x:r.left-b.left+(g.pos[q.id].x+g.ox)*TZ,y:r.top-b.top+(GY+GTOP+g.pos[q.id].y*GS)*TZ}};
+  const vw=sc.clientWidth-(over&&side?det.offsetWidth:0),vh=sc.clientHeight-(over&&!side?det.offsetHeight:0);
+  if(!old){const p=at(n);sc.scrollLeft=Math.max(0,sc.scrollLeft+p.x-vw/2);sc.scrollTop=Math.max(0,sc.scrollTop+p.y-vh/2)}
   const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-  if(GO!==null){const p=at(TREE.find(q=>q.br===GO&&!q.p));sc.scrollTo({left:sc.scrollLeft+p.x-sc.clientWidth/2,top:0,behavior:smooth});GO=null}
+  if(GO!==null){const p=at(TREE.find(q=>q.br===GO&&!q.p));sc.scrollTo({left:Math.max(0,sc.scrollLeft+p.x-vw/2),top:0,behavior:smooth});GO=null}
   else if(TSHOW&&over){const p=at(n),w=sc.clientWidth-(side?det.offsetWidth+8:0),h2=sc.clientHeight-(side?0:det.offsetHeight+8),m=50*TZ;
     const dx=p.x<m?p.x-m:p.x>w-m?p.x-(w-m):0,dy=p.y<m?p.y-m:p.y>h2-m?p.y-(h2-m):0;if(dx||dy)sc.scrollBy({left:dx,top:dy,behavior:smooth})}
   TSHOW=false;
@@ -723,7 +744,8 @@ const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let S;
 let trapErasedKey=null;
-const takeTrap=tp=>{S.trapsOn=S.trapsOn.filter(x=>x!==tp);S.traps[tp.k]=(S.traps[tp.k]||0)+1};
+const towerCopies=l=>1+l*(l-1)/2;
+const takeTrap=tp=>{S.trapsOn=S.trapsOn.filter(x=>x!==tp);S.traps[tp.k]=(S.traps[tp.k]||0)+towerCopies(tp.lvl);FOUND[tp.k]=1};
 const FOUND={}; // башни, которые игрок уже выбивал: остальные в инвентаре скрыты
 const pathCells=new Set(); let paths=[], pathsOk=false, starts=[], end=null;
 const MAPT={start:'Кликни по клетке — здесь появятся враги. Стартов может быть несколько, повторный клик убирает старт.',end:'Кликни по клетке рядом с дорогой — враги идут сюда. На дорогу финиш не ставится.',road:'Рисуй дорогу: кликай или веди мышью. Дорога должна соединять старт и финиш. Каждая клетка тратит дорогу из инвентаря, стёртая клетка возвращается. Поверх особой дороги кладётся обычная, а особая возвращается в инвентарь.',erase:'Стирает башню (вернётся в инвентарь, поработает и во время волны) или дорогу. Старт и финиш стираются вместе с клеткой.'};
@@ -758,20 +780,24 @@ function recompute(){
 }
 const isSE=(x,y)=>(end&&end[0]===x&&end[1]===y)||starts.some(s=>s[0]===x&&s[1]===y);
 function giveBack(s){if(s){const kd=s[2]||'base';S.spk[kd]=(S.spk[kd]||0)+1;FOUND['sp_'+kd]=1}}
-function applyTool(cx,cy){
+function applyTool(cx,cy,drag){
   if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return;
-  if(S.build==='erase'){const t=S.towers.find(t=>t.cx===cx&&t.cy===cy);if(t){S.gold+=Math.floor(t.spent*.7);S.inv[t.type]=(S.inv[t.type]||0)+1;S.towers=S.towers.filter(x=>x!==t);if(S.sel===t)S.sel=null;ui();return}}
-  if(S.build==='erase'){const tp=S.trapsOn.find(t=>t.cx===cx&&t.cy===cy);if(tp){takeTrap(tp);trapErasedKey=cx+','+cy;ui();return}if(trapErasedKey===cx+','+cy)return}
+  if(S.build==='erase'){const t=S.towers.find(t=>t.cx===cx&&t.cy===cy);if(t){const ret=towerCopies(t.lvl);S.gold+=Math.floor(t.spent*.7);S.inv[t.type]=(S.inv[t.type]||0)+ret;FOUND[t.type]=1;S.towers=S.towers.filter(x=>x!==t);if(S.sel===t)S.sel=null;ui();return}}
+  if(S.build==='erase'){const tp=S.trapsOn.find(t=>t.cx===cx&&t.cy===cy);if(tp){takeTrap(tp);if(S.selT===tp)S.selT=null;trapErasedKey=cx+','+cy;ui();return}if(trapErasedKey===cx+','+cy)return}
   if(S.waving)return;
   if(S.towers.some(t=>t.cx===cx&&t.cy===cy))return;
   const k=cx+','+cy,m=S.build;
   if(m==='start'||m==='end'||m.startsWith('sp_')){const tp=S.trapsOn.find(t=>t.cx===cx&&t.cy===cy);if(tp)takeTrap(tp)}
   if(m.startsWith('rk_')){const kd=m.slice(3),cur=roadKind.get(k),se=starts.some(q=>q[0]===cx&&q[1]===cy)||(end&&end[0]===cx&&end[1]===cy);
-    if(se||cur===kd||(S.rks[kd]||0)<1)return;
+    if(se){if(!drag)note('На старт и финиш дорогу не положить.');return}
+    if(cur===kd||(S.rks[kd]||0)<1)return;
     if(pathCells.has(k)){if(cur)S.rks[cur]=(S.rks[cur]||0)+1;else S.roads++}else pathCells.add(k);
     roadKind.set(k,kd);S.rks[kd]--;if(S.rks[kd]<1){S.build=null;painting=false}}
-  else if(m==='road'){if(isSE(cx,cy)||S.roads<1)return;const cur=roadKind.get(k);if(pathCells.has(k)){if(!cur)return;S.rks[cur]=(S.rks[cur]||0)+1;FOUND['rk_'+cur]=1;roadKind.delete(k)}else pathCells.add(k);S.roads--;if(S.roads<1){S.build=null;painting=false}}
-  else if(m.startsWith('sp_')){const kd=m.slice(3);if(S.waving||(end&&k===end.join(','))||starts.some(s=>s[0]===cx&&s[1]===cy)||(S.spk[kd]||0)<1)return;if(starts.length>=maxStarts()){note('Лимит стартов: '+maxStarts()+'. Расширь его в древе знаний.');return}if(pathCells.has(k)){note('Старт и финиш ставятся рядом с дорогой, а не на неё.');return}starts.push([cx,cy,kd]);S.spk[kd]--;if(S.spk[kd]<1){S.build=null;painting=false}}
+  else if(m==='road'){if(isSE(cx,cy)){if(!drag)note('На старт и финиш дорогу не положить.');return}if(S.roads<1)return;const cur=roadKind.get(k);if(pathCells.has(k)){if(!cur)return;S.rks[cur]=(S.rks[cur]||0)+1;FOUND['rk_'+cur]=1;roadKind.delete(k)}else pathCells.add(k);S.roads--;if(S.roads<1){S.build=null;painting=false}}
+  else if(m.startsWith('sp_')){const kd=m.slice(3);if(S.waving||(end&&k===end.join(','))||(S.spk[kd]||0)<1)return;
+    const si=starts.findIndex(s=>s[0]===cx&&s[1]===cy);
+    if(si>=0){if((starts[si][2]||'base')===kd)return;giveBack(starts[si]);starts[si]=[cx,cy,kd];S.spk[kd]--;if(S.spk[kd]<1){S.build=null;painting=false}}
+    else{if(starts.length>=maxStarts()){note('Лимит стартов: '+maxStarts()+'. Расширь его в древе знаний.');return}if(pathCells.has(k)){note('Старт и финиш ставятся рядом с дорогой, а не на неё.');return}starts.push([cx,cy,kd]);S.spk[kd]--;if(S.spk[kd]<1){S.build=null;painting=false}}}
   else if(m==='start'){if(end&&k===end.join(','))return;const i=starts.findIndex(s=>s[0]===cx&&s[1]===cy);if(i>=0)giveBack(starts.splice(i,1)[0]);else{if((S.spk.base||0)<1){note('Нет обычных спавнеров. Купи в магазине спавнеров.');return}if(starts.length>=maxStarts()){note('Лимит стартов: '+maxStarts()+'. Расширь его в древе знаний.');return}if(pathCells.has(k)){note('Старт и финиш ставятся рядом с дорогой, а не на неё.');return}starts.push([cx,cy]);S.spk.base--}}
   else if(m==='end'){if(starts.some(s=>s[0]===cx&&s[1]===cy))return;if(pathCells.has(k)){note('Старт и финиш ставятся рядом с дорогой, а не на неё.');return}end=[cx,cy]}
   else if(m==='erase'){const isEnd=end&&k===end.join(','),i=starts.findIndex(s=>s[0]===cx&&s[1]===cy);if(isEnd)end=null;if(i>=0)giveBack(starts.splice(i,1)[0]);if(pathCells.has(k)&&!isEnd&&i<0){const kd=roadKind.get(k);if(kd){S.rks[kd]=(S.rks[kd]||0)+1;FOUND['rk_'+kd]=1}else{S.roads++;FOUND.road=1}}roadKind.delete(k);pathCells.delete(k)}
@@ -779,22 +805,32 @@ function applyTool(cx,cy){
 }
 function reset(){
   const keep=S?{...S.inv}:{arrow:2},tw=S?S.towers:[]; // после проигрыша башни остаются на местах со своими уровнями
-  for(const t of tw){t.cd=0;t.rec=0}
+  for(const t of tw){t.cd=0;t.rec=0;t.heat=0}
   const dr=S?S.drops:0,rds=S?S.roads:0,rsk=S?S.rks:{},kt=S?{...S.traps}:{spikes:2},to=S?S.trapsOn:[];for(const t of to)t.cd=0;
-  S={fx:[],flash:0,notes:[],inv:keep,traps:kt,trapsOn:to,drops:dr,roads:rds,rks:rsk,spk:S?S.spk:{},gold:S?S.gold:100,lives:maxLives(),wave:0,enemies:[],towers:tw,shots:[],queue:[],spawnT:0,build:null,sel:null,hover:null,speed:1,over:false,waving:false};
+  autoWaves=false;
+  S={fx:[],flash:0,notes:[],inv:keep,traps:kt,trapsOn:to,drops:dr,roads:rds,rks:rsk,spk:S?S.spk:{},gold:S?S.gold:100,lives:maxLives(),wave:0,enemies:[],towers:tw,shots:[],queue:[],spawnT:0,build:null,sel:null,selT:null,merge:null,hover:null,speed:1,paused:false,over:false,waving:false};
   $('over').style.display='none';ui();
 }
 function towerDesc(t){ // полное описание башни с учётом всех бонусов
-  const d=TOWERS[t.type],dm=t.dmg*dmgMul(),rate=d.rate*(1+.06*rk('spd1')),f=[];
+  const d=TOWERS[t.type],aur=t.buff||1,spM=1+.08*rk('sp_'+(SPK[t.type]||t.type)),scM=1+.03*rk('scout2');
+  const dm=t.dmg*dmgMul()*aur*spM*scM,rate=d.rate*(1+.06*rk('spd1')),f=[];
   const sp=(d.splash||0)*(1+.12*rk('spl'))*(d.slow?1+.1*rk('slrad'):1);
+  if(d.aura){const aP=Math.round(d.aura*(1+.2*(t.lvl-1))*100);f.push(`усиливает соседние башни в радиусе на +${aP}% к урону`)}
+  if(d.field)f.push(`поле: замедляет врагов в радиусе на ${Math.round((1-d.field)*100)}%`);
   if(d.splash)f.push(`бьёт по площади (радиус ${Math.round(sp)})`);
-  if(d.chain)f.push(`цепная молния: ещё ${d.chain+rk('chain1')} целей`);
+  if(d.chain)f.push(`цепная молния: ещё ${d.chain+rk('chain1')} цел.`);
   if(d.pierce)f.push('пробивает всех на линии выстрела');
+  if(d.multi)f.push(`бьёт по ${d.multi} целям сразу`);
+  if(d.ramp)f.push('разгон: ускоряет стрельбу при непрерывном огне (до ×3)');
+  if(d.ap)f.push('бронебойный: пробивает броню и щиты боссов');
   if(d.slow)f.push(`замедляет на ${Math.round((1-Math.max(.15,d.slow*(1-.06*rk('frost1'))))*100)}% на ${(d.slowTime+.3*rk('frost2')).toFixed(1)} с`+(rk('frost4')?`, шанс заморозки ${3*rk('frost4')}%`:''));
-  if(d.dot)f.push(`поджигает: ${Math.round(d.dot.dps*dmgMul()*(1+.12*rk('burn1')))} урона/с в течение ${d.dot.time} с`);
+  if(d.dot){const dps=d.dot.dps*(t.dmg/d.dmg)*aur*dmgMul()*spM*scM*(1+.12*rk('burn1'));f.push(`${t.type==='poison'?'травит':'поджигает'}: ${Math.round(dps)} урона/с в течение ${d.dot.time} с`)}
   if(d.stun)f.push(`шанс оглушить ${Math.round((d.stun+.06*rk('stun1'))*100)}% на ${(.9+.15*rk('stun2')).toFixed(1)} с`);
   if(d.gold)f.push(`+${d.gold} золота за каждое попадание`);
-  return `<div class="idesc"><img alt="" src="${iconURL(t.type)}"><div><b>${d.name}</b> · ур. ${t.lvl}/${maxLvl()} · ${RARITY[d.rarity].n}<br>Урон ${Math.round(dm)} · дальность ${Math.round(t.range*rMul())} · ${rate.toFixed(1)} выстр./с · ≈${Math.round(dm*rate)} урона/с по цели<br>${f.length?f.join(' · '):'бьёт одну цель, без особых эффектов'}</div></div>`;
+  const stat=d.aura
+    ?`Аура +${Math.round(d.aura*(1+.2*(t.lvl-1))*100)}% урона · дальность ${Math.round(t.range*rMul())}`
+    :`Урон ${Math.round(dm)}${aur>1?` (+${Math.round((aur-1)*100)}% Знамя)`:''} · дальность ${Math.round(t.range*rMul())} · ${rate.toFixed(1)} выстр./с · ≈${Math.round(dm*rate)}/с`;
+  return `<div class="idesc"><img alt="" src="${iconURL(t.type)}"><div><b>${d.name}</b> · ур. ${t.lvl}/${maxLvl()} · ${RARITY[d.rarity].n}<br>${stat}<br>${f.length?f.join(' · '):'бьёт одну цель, без особых эффектов'}</div></div>`;
 }
 function trapDesc(t){
   const d=TRAPS[t.k],bonus=(1+.12*rk('trap2'))*t.pw,RM=t.rm*(1+.08*rk('trapr')),f=[];
@@ -810,7 +846,7 @@ function trapDesc(t){
 }
 function ui(){scheduleSave();
   const gs=$('gold').parentNode;if(S.gold>ui.g){gs.classList.remove('up');void gs.offsetWidth;gs.classList.add('up')}ui.g=S.gold;$('gold').textContent=S.gold;$('lives').textContent=S.lives;$('wave').textContent=S.wave;{const mt=maxTowers(),mr=maxTraps();$('tcnt').textContent=S.towers.length+'/'+mt;$('trcnt').textContent=S.trapsOn.length+'/'+mr;$('tp').classList.toggle('full',S.towers.length>=mt);$('trp').classList.toggle('full',S.trapsOn.length>=mr)}
-  let vi=0;document.querySelectorAll('#inv button[data-t]').forEach(b=>{const k=b.dataset.t,n=S.inv[k]||0,d=TOWERS[k];if(n>0)FOUND[k]=1;b.style.display=FOUND[k]?'':'none';b.classList.toggle('sel',S.build===k);b.classList.toggle('empty',n<1);b.disabled=n<1&&S.build!==k;b.title=`${RARITY[d.rarity].n}: урон ${d.dmg}, дальность ${d.range}`;b.innerHTML=`<kbd>${FOUND[k]?++vi:''}</kbd><img class="ic" alt="" src="${iconURL(k)}"><span class="nm">${d.name}</span><span class="cnt">×${n}</span>`});
+  let vi=0;document.querySelectorAll('#inv button[data-t]').forEach(b=>{const k=b.dataset.t,n=S.inv[k]||0,d=TOWERS[k];if(n>0)FOUND[k]=1;b.style.display=FOUND[k]?'':'none';b.classList.toggle('sel',S.build===k);b.classList.toggle('empty',n<1);b.disabled=n<1&&S.build!==k;b.title=`${RARITY[d.rarity].n}: урон ${d.dmg}, дальность ${d.range}`;const kb=FOUND[k]&&vi<9?++vi:'';b.innerHTML=`<kbd>${kb}</kbd><img class="ic" alt="" src="${iconURL(k)}"><span class="nm">${d.name}</span><span class="cnt">×${n}</span>`});
   const rc=$('roadCard');if(rc){const n=S.roads||0;if(n>0)FOUND.road=1;rc.style.display=FOUND.road?'':'none';rc.classList.toggle('sel',S.build==='road');rc.classList.toggle('empty',n<1);rc.disabled=(n<1&&S.build!=='road')||S.waving;rc.title=MAPT.road;rc.innerHTML=`<kbd>R</kbd><img class="ic" alt="" src="${iconURL('road')}"><span class="nm">Дорога</span><span class="cnt">×${n}</span>`}
   document.querySelectorAll('#inv button[data-tr]').forEach(b=>{const k=b.dataset.tr,n=S.traps[k]||0,d=TRAPS[k];if(n>0)FOUND[k]=1;b.style.display=FOUND[k]?'':'none';b.classList.toggle('sel',S.build===k);b.classList.toggle('empty',n<1);b.disabled=n<1&&S.build!==k;b.title=`${RARITY[d.rarity].n} ловушка: ${d.info}`;b.innerHTML=`<img class="ic" alt="" src="${iconURL(k)}"><span class="nm">${d.name}</span><span class="cnt">×${n}</span>`});
   document.querySelectorAll('#inv button[data-rk]').forEach(b=>{const k=b.dataset.rk,n=S.rks[k]||0,d=ROADS[k];if(n>0)FOUND['rk_'+k]=1;b.style.display=FOUND['rk_'+k]?'':'none';b.classList.toggle('sel',S.build==='rk_'+k);b.classList.toggle('empty',n<1);b.disabled=(n<1&&S.build!=='rk_'+k)||S.waving;b.title=`${RARITY[d.rarity].n}: ${d.info}`;b.innerHTML=`<img class="ic" alt="" src="${iconURL('rk_'+k)}"><span class="nm">${d.name}</span><span class="cnt">×${n}</span>`});
@@ -819,7 +855,7 @@ function ui(){scheduleSave();
   {const cur=invTab||'t',sum=o=>Object.values(o).reduce((a,b)=>a+b,0),cnt={t:sum(S.inv),tr:sum(S.traps),rd:(S.roads||0)+sum(S.rks),sp:sum(S.spk)},nm={t:'Башни',tr:'Ловушки',rd:'Дороги',sp:'Спавнеры'};let vis=false;
   document.querySelectorAll('#inv button').forEach(b=>{const c=b.dataset.t!==undefined?'t':b.dataset.tr!==undefined?'tr':(b.dataset.rk!==undefined||b.id==='roadCard')?'rd':b.dataset.sp!==undefined?'sp':null;if(c&&c!==cur)b.style.display='none';if(b.style.display!=='none')vis=true});
   document.querySelectorAll('#invtabs button').forEach(b=>{const k=b.dataset.tab;b.classList.toggle('sel',k===cur);b.innerHTML=I[{t:'tower',tr:'trap',rd:'road',sp:'portal'}[k]]+`<span>${nm[k]}</span><b class="tcn">${cnt[k]}</b>`});
-  const ie=$('invempty');if(ie)ie.style.display=vis?'none':'block'}
+  const ie=$('invempty');if(ie){ie.style.display=vis?'none':'block';ie.textContent=cur==='rd'?'Пока пусто — дороги выпадают после волн':cur==='tr'?'Пока пусто — ловушки выпадают после волн':cur==='t'?'Пока пусто — башни выпадают после волн':'Пока пусто'}}
   const tot=Object.values(S.inv).reduce((a,b)=>a+b,0)+(S.roads||0)+Object.values(S.traps).reduce((a,b)=>a+b,0)+Object.values(S.rks).reduce((a,b)=>a+b,0)+Object.values(S.spk).reduce((a,b)=>a+b,0);$('invc').textContent=`в запасе: ${tot} · на поле: ${S.towers.length}/${maxTowers()} · ловушек: ${S.trapsOn.length}/${maxTraps()}`;$('invBtn').innerHTML=`${I.bag}<i class="bdg">${tot}</i>`;
   
   document.querySelectorAll('#tools button[data-m]').forEach(b=>{b.classList.toggle('sel',S.build===b.dataset.m);b.disabled=S.waving&&b.dataset.m!=='erase'});
@@ -828,45 +864,54 @@ function ui(){scheduleSave();
   $('auto').classList.toggle('on',autoWaves);$('auto').setAttribute('aria-pressed',autoWaves);$('spd').innerHTML=I.ff+' ×'+S.speed;$('pz').innerHTML=S.paused?I.play:I.pause;
   const info=$('info');
   if(S.selT&&!S.build&&S.trapsOn.includes(S.selT)){
-    const t=S.selT,d=TRAPS[t.k],n=S.traps[t.k]||0;
+    const t=S.selT,d=TRAPS[t.k],n=S.traps[t.k]||0,ret=towerCopies(t.lvl);
     info.innerHTML=trapDesc(t);
     const u=document.createElement('button');u.id='up';u.title='[U]';u.innerHTML=t.lvl>=maxLvl()?'Макс. уровень':`${I.up}Усилить (${n}/${t.lvl})`;u.disabled=t.lvl>=maxLvl()||n<t.lvl;
     u.onclick=()=>{if(n>=t.lvl&&t.lvl<maxLvl()){S.traps[t.k]-=t.lvl;trapLevelUp(t);ui()}};
-    const x=document.createElement('button');x.id='sell';x.title='[X]';x.innerHTML=`${I.box}В инвентарь`;x.onclick=()=>{takeTrap(t);S.selT=null;ui()};
+    const x=document.createElement('button');x.id='sell';x.title='[X]';x.innerHTML=`${I.box}В инвентарь${ret>1?' (×'+ret+')':''}`;x.onclick=()=>{takeTrap(t);S.selT=null;ui()};
     info.append(u,x);
   } else if(S.sel){
-    const t=S.sel,up=upCost(t);
+    const t=S.sel,d=TOWERS[t.type],ret=towerCopies(t.lvl),nx=t.lvl<maxLvl()?` → ур.${t.lvl+1}: ${d.aura?'+'+Math.round(d.aura*(1+.2*t.lvl)*100)+'%':'урон '+Math.round(t.dmg*MERGE_DMG*(1+.06*rk('forge1'))*dmgMul())}`:'';
     info.innerHTML=towerDesc(t)+(S.merge?'<br>· выбери такую же башню ур.'+t.lvl:'');
-    const u=document.createElement('button');u.id='up';u.title='[U]';{const n=S.inv[t.type]||0;u.innerHTML=t.lvl>=maxLvl()?'Макс. уровень':`${I.up}Усилить (${n}/${t.lvl})`;u.disabled=t.lvl>=maxLvl()||n<t.lvl;u.onclick=()=>{if(n>=t.lvl&&t.lvl<maxLvl()){S.inv[t.type]-=t.lvl;levelUp(t);ui()}}}
-    const s=document.createElement('button');s.id='sell';s.title='[X]';s.innerHTML=`${I.box}В инвентарь (+${Math.floor(t.spent*.7)})`;s.onclick=()=>{S.gold+=Math.floor(t.spent*.7);S.inv[t.type]=(S.inv[t.type]||0)+1;S.towers=S.towers.filter(x=>x!==t);S.sel=null;ui()};
+    const u=document.createElement('button');u.id='up';u.title='[U]'+nx;
+    {const n=S.inv[t.type]||0;u.innerHTML=t.lvl>=maxLvl()?'Макс. уровень':`${I.up}Усилить (${n}/${t.lvl})`;u.disabled=t.lvl>=maxLvl()||n<t.lvl;
+      u.onclick=()=>{if(n>=t.lvl&&t.lvl<maxLvl()){S.inv[t.type]-=t.lvl;levelUp(t);ui()}}}
+    const s=document.createElement('button');s.id='sell';s.title='[X]';
+    const gRet=Math.floor(t.spent*.7);
+    s.innerHTML=`${I.box}В инвентарь${ret>1?' (×'+ret+')':''}${gRet>0?' (+'+gRet+')':''}`;
+    s.onclick=()=>{S.gold+=gRet;S.inv[t.type]=(S.inv[t.type]||0)+ret;FOUND[t.type]=1;S.towers=S.towers.filter(x=>x!==t);S.sel=null;ui()};
     info.append(u,s);
   } else if(MAPT[S.build]){info.textContent=MAPT[S.build]}
   else if(TRAPS[S.build]){const d=TRAPS[S.build];info.textContent=`${d.name} (${RARITY[d.rarity].n} ловушка): ${d.info}. Ставь на клетку дороги. Тап по такой же ловушке усиливает её (нужно копий в запасе = её уровень).`}
-  else if(S.build){const d=TOWERS[S.build];info.textContent=`${d.name} (${RARITY[d.rarity].n}): урон ${d.dmg}, дальность ${d.range}${d.splash?', по площади':''}${d.slow?', замедляет':''}${d.dot?', поджигает/травит':''}${d.chain?', цепная молния':''}${d.stun?', оглушает':''}${d.gold?', приносит золото':''}${d.pierce?', пробивает строй':''}`}
+  else if(S.build){const d=TOWERS[S.build],tr=[];if(d.aura)tr.push(`аура +${Math.round(d.aura*100)}% урона соседям`);if(d.field)tr.push(`поле замедления ${Math.round((1-d.field)*100)}%`);if(d.splash)tr.push('по площади');if(d.slow)tr.push('замедляет');if(d.dot)tr.push(S.build==='poison'?'травит':'поджигает');if(d.chain)tr.push(`цепная молния (${d.chain+1} цел.)`);if(d.stun)tr.push('оглушает');if(d.multi)tr.push(`по ${d.multi} целям`);if(d.ramp)tr.push('разгон скорости');if(d.ap)tr.push('бронебойный');if(d.gold)tr.push('приносит золото');if(d.pierce)tr.push('пробивает строй');
+    info.textContent=`${d.name} (${RARITY[d.rarity].n}): ${d.aura?`дальность ${d.range}`:`урон ${d.dmg}, дальность ${d.range}`}${tr.length?', '+tr.join(', '):''}`}
   else info.textContent=pathsOk?'Открой инвентарь (слева), выбери башню и тапни по свободной клетке. Больше стартов — чаще дроп. Лишние башни из запаса усиливают такие же на поле.':(!end?'Поставь финиш.':starts.length?'Не все старты соединены с финишем — соедини их дорогой.':'Поставь хотя бы один старт.');
 }
 const upCost=t=>Math.round(TOWERS[t.type].cost*0.7*t.lvl);
 
 // ===== UI-кнопки =====
 const bar=$('bar');
-for(const k in TOWERS){const b=document.createElement('button');b.dataset.t=k;b.style.setProperty('--rc',RARITY[TOWERS[k].rarity].c);b.dataset.r=TOWERS[k].rarity;
-  b.onclick=()=>{S.build=S.build===k?null:k;S.sel=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
+const RAR_ORD={common:0,rare:1,epic:2,legendary:3};
+for(const k of Object.keys(TOWERS).sort((a,b)=>RAR_ORD[TOWERS[a].rarity]-RAR_ORD[TOWERS[b].rarity])){const b=document.createElement('button');b.dataset.t=k;b.style.setProperty('--rc',RARITY[TOWERS[k].rarity].c);b.dataset.r=TOWERS[k].rarity;
+  b.onclick=()=>{S.build=S.build===k?null:k;S.sel=null;S.selT=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
 {const b=document.createElement('button');b.id='roadCard';b.style.setProperty('--rc','#c9a46a');
-  b.onclick=()=>{S.build=S.build==='road'?null:'road';S.sel=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
-for(const k in TRAPS){const b=document.createElement('button');b.dataset.tr=k;b.style.setProperty('--rc',RARITY[TRAPS[k].rarity].c);b.dataset.r=TRAPS[k].rarity;
-  b.onclick=()=>{S.build=S.build===k?null:k;S.sel=null;document.body.classList.remove('sheet');if(S.build===k&&S.trapsOn.length>=maxTraps())note('Лимит ловушек: '+maxTraps()+'. Усиливать стоящие можно, новые — только после расширения в древе знаний.');ui()};$('inv').append(b)}
+  b.onclick=()=>{S.build=S.build==='road'?null:'road';S.sel=null;S.selT=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
+for(const k of Object.keys(TRAPS).sort((a,b)=>RAR_ORD[TRAPS[a].rarity]-RAR_ORD[TRAPS[b].rarity])){const b=document.createElement('button');b.dataset.tr=k;b.style.setProperty('--rc',RARITY[TRAPS[k].rarity].c);b.dataset.r=TRAPS[k].rarity;
+  b.onclick=()=>{S.build=S.build===k?null:k;S.sel=null;S.selT=null;document.body.classList.remove('sheet');if(S.build===k&&S.trapsOn.length>=maxTraps())note('Лимит ловушек: '+maxTraps()+'. Усиливать стоящие можно, новые — только после расширения в древе знаний.');ui()};$('inv').append(b)}
 for(const k in ROADS){const b=document.createElement('button');b.dataset.rk=k;b.style.setProperty('--rc',RARITY[ROADS[k].rarity].c);b.dataset.r=ROADS[k].rarity;
-  b.onclick=()=>{S.build=S.build==='rk_'+k?null:'rk_'+k;S.sel=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
+  b.onclick=()=>{S.build=S.build==='rk_'+k?null:'rk_'+k;S.sel=null;S.selT=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
 for(const k in SPAWNERS){const b=document.createElement('button');b.dataset.sp=k;b.style.setProperty('--rc','rgb('+SPAWNERS[k].rgb+')');
-  b.onclick=()=>{const bk=k==='base'?'start':'sp_'+k;S.build=S.build===bk?null:bk;S.sel=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
+  b.onclick=()=>{const bk=k==='base'?'start':'sp_'+k;S.build=S.build===bk?null:bk;S.sel=null;S.selT=null;document.body.classList.remove('sheet');ui()};$('inv').append(b)}
 var invTab='t';
 {const tabs=document.createElement('div');tabs.id='invtabs';
  for(const k of ['t','tr','rd','sp']){const b=document.createElement('button');b.dataset.tab=k;b.onclick=()=>{invTab=k;ui()};tabs.append(b)}
  $('inv').before(tabs);
  const em=document.createElement('div');em.id='invempty';em.textContent='Пока пусто';em.style.cssText='display:none;padding:12px;color:#b9c4b5';$('inv').after(em)}
-{const m=document.createElement('div');m.id='spmodal';m.innerHTML='<div class="sph"><b>Магазин спавнеров</b><span id="spgold"></span><button id="spx" aria-label="Закрыть">✕</button></div><div id="splist"></div>';document.body.append(m);
-$('spx').onclick=()=>m.classList.remove('open');
-for(const k in SPAWNERS){const d=SPAWNERS[k],r=document.createElement('button');r.className='spc';r.dataset.buy=k;r.style.borderBottomColor='rgb('+d.rgb+')';r.innerHTML=`${spIcon(d.rgb,56)}<span class="nm" style="color:rgb(${d.rgb})">${d.name}</span><span class="pr"></span><em class="spn" data-own="${k}"></em>`;$('splist').append(r);
+{const bd=document.createElement('div');bd.id='spbackdrop';document.body.append(bd);
+const m=document.createElement('div');m.id='spmodal';m.innerHTML='<div class="sph"><b>Магазин спавнеров</b><span id="spgold"></span><button id="spx" aria-label="Закрыть">✕</button></div><div class="spnote">Купленные спавнеры появляются во вкладке «Инвентарь → Спавнеры».</div><div id="splist"></div>';document.body.append(m);
+var toggleShop=force=>{const on=force!==undefined?force:!m.classList.contains('open');if(on){document.body.classList.remove('sheet');$('tools').classList.remove('open')}m.classList.toggle('open',on);bd.classList.toggle('open',on);document.body.classList.toggle('spopen',on)};
+$('spx').onclick=()=>toggleShop(false);bd.onclick=()=>toggleShop(false);
+for(const k in SPAWNERS){const d=SPAWNERS[k],r=document.createElement('button');r.className='spc';r.dataset.buy=k;r.style.borderBottomColor='rgb('+d.rgb+')';r.innerHTML=`${spIcon(d.rgb,52)}<span class="nm" style="color:rgb(${d.rgb})">${d.name}</span><span class="spd">${d.info}</span><span class="pr"></span><em class="spn" data-own="${k}"></em>`;$('splist').append(r);
   r.onclick=()=>{if(S.gold<d.cost)return;S.gold-=d.cost;S.spk[k]=(S.spk[k]||0)+1;FOUND['sp_'+k]=1;ui()}}}
 function showDrop(list,rd,trs,rks){
   const tally={};
@@ -884,18 +929,18 @@ function showDrop(list,rd,trs,rks){
 }
 
 for(const [k,n] of [['start','Старт'],['end','Финиш'],['erase','Стереть']]){const b=document.createElement('button');b.dataset.m=k;b.innerHTML=I.tools+n;
-  b.onclick=()=>{S.build=S.build===k?null:k;S.sel=null;ui()};$('tools').append(b)}
-const ib=document.createElement('button');ib.id='invBtn';ib.title='Инвентарь [I]';ib.onclick=()=>document.body.classList.toggle('sheet');bar.append(ib);
+  b.onclick=()=>{S.build=S.build===k?null:k;S.sel=null;S.selT=null;ui()};$('tools').append(b)}
+const ib=document.createElement('button');ib.id='invBtn';ib.title='Инвентарь [I]';ib.onclick=()=>{const on=!document.body.classList.contains('sheet');if(on){$('tools').classList.remove('open');toggleShop(false)}document.body.classList.toggle('sheet',on)};bar.append(ib);
 $('sheetx').onclick=()=>document.body.classList.remove('sheet');
-const mb=document.createElement('button');mb.id='mapBtn';mb.innerHTML=I.tools;mb.title='Редактор карты [M]';mb.onclick=()=>$('tools').classList.toggle('open');bar.append(mb);
-const tb=document.createElement('button');tb.id='treeBtn';tb.onclick=toggleTree;bar.append(tb);
-const sb=document.createElement('button');sb.id='shopBtn';sb.title='Магазин спавнеров [B]';sb.onclick=()=>$('spmodal').classList.toggle('open');bar.append(sb);
+const mb=document.createElement('button');mb.id='mapBtn';mb.innerHTML=I.tools;mb.title='Редактор карты [M]';mb.onclick=()=>{const on=!$('tools').classList.contains('open');if(on){document.body.classList.remove('sheet');toggleShop(false)}$('tools').classList.toggle('open',on)};bar.append(mb);
+const tb=document.createElement('button');tb.id='treeBtn';tb.onclick=()=>{toggleShop(false);document.body.classList.remove('sheet');toggleTree()};bar.append(tb);
+const sb=document.createElement('button');sb.id='shopBtn';sb.title='Магазин спавнеров [B]';sb.onclick=()=>toggleShop();bar.append(sb);
 let autoWaves=false; // непрерывные волны
 function startWave(){if(S.waving||S.over||!pathsOk)return;saveGame(true);S.build=MAPT[S.build]&&S.build!=='erase'?null:S.build;S.wave++;S.banner={txt:'Волна '+S.wave+(S.wave%BOSS_EVERY===0?' · БОСС':''),t:0};S.queue=starts.map(s=>{const l=spawnerList(S.wave,s[2]);if(S.wave%BOSS_EVERY===0)l.unshift('boss_'+(s[2]||'base'));return l});if(S.wave%BOSS_EVERY===0)note('БОСС: '+[...new Set(starts.map(s=>BOSSES[s[2]||'base'].name))].join(', '));S.spawnT=0;S.waving=true;S.autoT=0;ui()}
 const nb=document.createElement('button');nb.id='next';nb.className='go';nb.innerHTML=I.play+' Волна';nb.title='[N]';
 nb.onclick=startWave;bar.append(nb);
 const ab=document.createElement('button');ab.id='auto';ab.innerHTML='∞ Авто';ab.title='Непрерывные волны [W]';
-ab.onclick=()=>{autoWaves=!autoWaves;if(autoWaves&&!S.waving)startWave();else ui()};$('tr').prepend(ab);
+ab.onclick=()=>{autoWaves=!autoWaves;if(autoWaves&&!S.waving){if(!pathsOk)note('Соедини все старты с финишем дорогой.');startWave()}else ui()};$('tr').prepend(ab);
 const sp=document.createElement('button');sp.id='spd';sp.title='Скорость [F]';sp.onclick=()=>{S.speed=S.speed===1?2:S.speed===2?3:1;ui()};$('tr').append(sp);
 const pz=document.createElement('button');pz.id='pz';pz.title='Пауза [P]';pz.onclick=()=>{S.paused=!S.paused;ui()};$('tr').append(pz);
 if(document.fullscreenEnabled){const fs=document.createElement('button');fs.innerHTML=I.full;fs.title='На весь экран';fs.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};$('tr').append(fs)}
@@ -903,41 +948,45 @@ $('restart').onclick=reset;
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if(treeOpen()){if(e.key==='Escape'||e.code==='KeyT')toggleTree();return}
-  if(e.key==='Escape'){S.build=null;S.sel=null;S.merge=null;ui();return}
-  const c=e.code,keys=Object.keys(TOWERS).filter(k=>FOUND[k]),click=id=>{const b=$(id);if(b)b.click()};
-  if(/^Digit[1-9]$/.test(c)){const k=keys[+c.slice(5)-1];if(k&&((S.inv[k]||0)>0||S.build===k)){S.build=S.build===k?null:k;S.sel=null;ui()}}
+  if(e.key==='Escape'){if($('spmodal').classList.contains('open')){toggleShop(false);return}if(document.body.classList.contains('sheet')){document.body.classList.remove('sheet');return}if($('tools').classList.contains('open')){$('tools').classList.remove('open');return}S.build=null;S.sel=null;S.selT=null;S.merge=null;ui();return}
+  const c=e.code,keys=[...document.querySelectorAll('#inv button[data-t]')].map(b=>b.dataset.t).filter(k=>FOUND[k]),click=id=>{const b=$(id);if(b)b.click()};
+  if(/^Digit[1-9]$/.test(c)){const k=keys[+c.slice(5)-1];if(k&&((S.inv[k]||0)>0||S.build===k)){S.build=S.build===k?null:k;S.sel=null;S.selT=null;document.body.classList.remove('sheet');ui()}}
   else if(c==='KeyN')click('next');else if(c==='KeyF')click('spd');else if(c==='KeyP')click('pz');else if(c==='KeyW')click('auto');
-  else if(c==='KeyT')click('treeBtn');else if(c==='KeyI')click('invBtn');else if(c==='KeyR'){const b=$('roadCard');if(b&&b.style.display!=='none')b.click()}else if(c==='KeyM')click('mapBtn');else if(c==='KeyB')click('shopBtn');else if(c==='KeyU')click('up');else if(c==='KeyX'||c==='Delete')click('sell');
+  else if(c==='KeyT')click('treeBtn');else if(c==='KeyI')click('invBtn');else if(c==='KeyR'){const b=$('roadCard');if(b&&(S.roads>0||S.build==='road'))b.click()}else if(c==='KeyM')click('mapBtn');else if(c==='KeyB')click('shopBtn');else if(c==='KeyU')click('up');else if(c==='KeyX'||c==='Delete')click('sell');
 });
 
 // ===== ВВОД =====
 function cellAt(e){const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;return{cx:Math.floor(x/CELL),cy:Math.floor(y/CELL)}}
 let painting=false;
-cv.addEventListener('pointermove',e=>{S.hover=cellAt(e);if(painting&&(S.build==='road'||S.build==='erase'||(S.build||'').startsWith('rk_')))applyTool(S.hover.cx,S.hover.cy)});
+cv.addEventListener('pointermove',e=>{S.hover=cellAt(e);if(painting&&(S.build==='road'||S.build==='erase'||(S.build||'').startsWith('rk_')))applyTool(S.hover.cx,S.hover.cy,true)});
 cv.addEventListener('pointerleave',()=>{S.hover=null;painting=false});
 addEventListener('pointerup',()=>{painting=false;trapErasedKey=null});
-cv.addEventListener('contextmenu',e=>{e.preventDefault();S.build=null;S.sel=null;S.merge=null;ui()});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();S.build=null;S.sel=null;S.selT=null;S.merge=null;ui()});
 cv.addEventListener('pointerdown',e=>{
   if(S.over)return;
   document.body.classList.remove('sheet');
   const {cx,cy}=cellAt(e);S.hover={cx,cy};
   if(S.merge){const m=S.towers.find(t=>t.cx===cx&&t.cy===cy);if(m&&canMerge(S.merge,m)){mergeTowers(S.merge,m);ui();return}S.merge=null}
-  if(MAPT[S.build]){painting=true;applyTool(cx,cy);return}
-  if(TRAPS[S.build]){placeTrap(cx,cy);return}
-  {const tx=!S.build&&S.trapsOn.find(t=>t.cx===cx&&t.cy===cy);S.selT=tx||null;if(tx){S.sel=null;ui();return}}
+  if(MAPT[S.build]){painting=true;applyTool(cx,cy,false);return}
   const ex=S.towers.find(t=>t.cx===cx&&t.cy===cy);
-  if(ex&&S.build&&TOWERS[S.build]&&(S.inv[S.build]||0)>0&&ex.type===S.build&&ex.lvl<maxLvl()&&(S.inv[S.build]||0)>=ex.lvl){S.inv[S.build]-=ex.lvl;levelUp(ex);if(!S.inv[S.build])S.build=null;S.sel=ex;ui();return}
-  if(ex){S.sel=ex;S.build=null;ui();return}
-  if(S.build&&!pathCells.has(cx+','+cy)&&!isSE(cx,cy)&&cx>=0&&cy>=0&&cx<COLS&&cy<ROWS){
+  if(TRAPS[S.build]){if(ex){S.sel=ex;S.selT=null;S.build=null;ui();return}placeTrap(cx,cy);return}
+  {const tx=!S.build&&S.trapsOn.find(t=>t.cx===cx&&t.cy===cy);S.selT=tx||null;if(tx){S.sel=null;ui();return}}
+  if(ex&&S.build&&TOWERS[S.build]&&ex.type===S.build){
+    if(ex.lvl<maxLvl()&&(S.inv[S.build]||0)>=ex.lvl){S.inv[S.build]-=ex.lvl;levelUp(ex);if(!S.inv[S.build])S.build=null;S.sel=ex;S.selT=null;ui();return}
+    note(ex.lvl>=maxLvl()?'Башня уже максимального уровня.':'Для усиления нужно копий в запасе: '+ex.lvl+'.');
+  }
+  if(ex){S.sel=ex;S.selT=null;S.build=null;ui();return}
+  if(S.build&&TOWERS[S.build]&&cx>=0&&cy>=0&&cx<COLS&&cy<ROWS){
+    if(pathCells.has(cx+','+cy)||isSE(cx,cy)){note('Башни ставятся на свободную клетку, не на дорогу.');return}
     const d=TOWERS[S.build];
     if((S.inv[S.build]||0)>0&&S.towers.length>=maxTowers())note('Лимит башен: '+maxTowers()+'. Расширь его в древе знаний.');
     else if((S.inv[S.build]||0)>0){
       S.inv[S.build]--;
       S.towers.push({type:S.build,cx,cy,x:cx*CELL+CELL/2,y:cy*CELL+CELL/2,lvl:1,dmg:d.dmg,range:d.range,cd:0,spent:0,born:performance.now()/1000});burst(cx*CELL+CELL/2,cy*CELL+CELL/2+10,'#d8c8a0',10,80,.45);
       if(!S.inv[S.build])S.build=null;
-      ui();
+      S.sel=null;S.selT=null;ui();
     }
-  } else {S.sel=null;ui()}
+  } else {S.sel=null;S.selT=null;ui()}
 });
 
 // ===== ЛОГИКА =====
@@ -1007,10 +1056,12 @@ function update(dt){
   }
   for(const s of S.shots){
     const d=TOWERS[s.t.type];
-    if(s.target.dead){s.gone=true;continue}
+    if(!s.target.dead){s.tx=s.target.x;s.ty=s.target.y}
+    else if(!d.splash&&!d.pierce&&!d.chain){s.gone=true;continue}
     (s.tr=s.tr||[]).push({x:s.x,y:s.y});if(s.tr.length>6)s.tr.shift();
-    const dx=s.target.x-s.x,dy=s.target.y-s.y,dist=Math.hypot(dx,dy),step=d.speed*dt;
-    if(dist<=step){hit(s,d);s.gone=true}else{s.x+=dx/dist*step;s.y+=dy/dist*step}
+    const tx=s.tx!==undefined?s.tx:s.target.x,ty=s.ty!==undefined?s.ty:s.target.y;
+    const dx=tx-s.x,dy=ty-s.y,dist=Math.hypot(dx,dy),step=d.speed*dt;
+    if(dist<=step){hit(s,d,tx,ty);s.gone=true}else{s.x+=dx/dist*step;s.y+=dy/dist*step}
   }
   S.shots=S.shots.filter(s=>!s.gone);
   for(const e of S.enemies)bossFix(e);
@@ -1026,11 +1077,12 @@ function update(dt){
   }
 }
 const SPK={sling:'arrow',poison:'arrow',tesla:'cannon',mortar:'cannon',laser:'sniper',phoenix:'dragon',torch:'arrow',ballista:'cannon',hammer:'cannon',vortex:'sniper',thunder:'dragon',banker:'arrow',gatling:'arrow',volley:'arrow',drill:'sniper',clock:'dragon'}; // какой ветке Арсенала подчиняется башня
-function hit(s,d){
-  const hurt=e=>{const dv=s.t.dmg*dmgMul()*(s.t.buff||1)*(Math.random()<.04*rk('crit')?2+.25*rk('cdmg'):1)*(e.hp<e.max*.3?1+.25*rk('exe'):1)*(1+.08*rk('sp_'+(SPK[s.t.type]||s.t.type)))*(1+.03*rk('scout2'))*(e.slow>0?1+.06*rk('frost3'):1)*(e.race?1.25:1)*(e.type==='fast'?1+.08*rk('hunt1'):e.type==='tank'?1+.08*rk('hunt2'):1);e.hp-=dv;if(d.ap)e.ap=(e.ap||0)+dv;e.hit=.1;if(d.slow){e.slow=d.slowTime+.3*rk('frost2');e.slowF=Math.max(.15,d.slow*(1-.06*rk('frost1')));if(Math.random()<.03*rk('frost4'))e.stun=1}if(d.dot){e.dot=Math.max(e.dot||0,d.dot.dps*dmgMul()*(1+.12*rk('burn1')));e.dotT=d.dot.time}if(d.stun&&Math.random()<d.stun+.06*rk('stun1'))e.stun=Math.max(e.stun||0,.9+.15*rk('stun2'));if(d.gold){S.gold+=d.gold;$('gold').textContent=S.gold;burst(e.x,e.y,'#ffd24a',2,60,.3)}};
-  const tx=s.target.x,ty=s.target.y;
+function hit(s,d,htx,hty){
+  const lvlScale=(s.t.dmg/d.dmg)*(s.t.buff||1)*(1+.08*rk('sp_'+(SPK[s.t.type]||s.t.type)))*(1+.03*rk('scout2'));
+  const hurt=e=>{const dv=s.t.dmg*dmgMul()*(s.t.buff||1)*(Math.random()<.04*rk('crit')?2+.25*rk('cdmg'):1)*(e.hp<e.max*.3?1+.25*rk('exe'):1)*(1+.08*rk('sp_'+(SPK[s.t.type]||s.t.type)))*(1+.03*rk('scout2'))*(e.slow>0?1+.06*rk('frost3'):1)*(e.race?1.25:1)*(e.type==='fast'?1+.08*rk('hunt1'):e.type==='tank'?1+.08*rk('hunt2'):1);e.hp-=dv;if(d.ap)e.ap=(e.ap||0)+dv;e.hit=.1;if(d.slow){e.slow=d.slowTime+.3*rk('frost2');e.slowF=Math.max(.15,d.slow*(1-.06*rk('frost1')));if(Math.random()<.03*rk('frost4'))e.stun=Math.max(e.stun||0,1)}if(d.dot){e.dot=Math.max(e.dot||0,d.dot.dps*lvlScale*dmgMul()*(1+.12*rk('burn1')));e.dotT=d.dot.time}if(d.stun&&Math.random()<d.stun+.06*rk('stun1'))e.stun=Math.max(e.stun||0,.9+.15*rk('stun2'));if(d.gold){S.gold+=d.gold;$('gold').textContent=S.gold;burst(e.x,e.y,'#ffd24a',2,60,.3)}};
+  const tx=htx!==undefined?htx:s.target.x,ty=hty!==undefined?hty:s.target.y;
   const sp=(d.splash||0)*(1+.12*rk('spl'))*(d.slow?1+.1*rk('slrad'):1);
-  if(d.chain){const t=s.t;addFx({k:'bolt',x:t.x,y:t.y,x2:tx,y2:ty,life:.2,c:d.color});hurt(s.target);let from=s.target;const seen=new Set([from]);
+  if(d.chain){const t=s.t;addFx({k:'bolt',x:t.x,y:t.y,x2:tx,y2:ty,life:.2,c:d.color});if(!s.target.dead)hurt(s.target);let from={x:tx,y:ty};const seen=new Set(s.target.dead?[]:[s.target]);
     for(let c=0;c<d.chain+rk('chain1');c++){let n=null,bd=95;for(const e of S.enemies)if(!e.dead&&!seen.has(e)){const q=Math.hypot(e.x-from.x,e.y-from.y);if(q<bd){bd=q;n=e}}
       if(!n)break;seen.add(n);addFx({k:'bolt',x:from.x,y:from.y,x2:n.x,y2:n.y,life:.2,c:d.color});hurt(n);from=n}
     burst(tx,ty,d.color,6,90,.3);return}
@@ -1038,9 +1090,9 @@ function hit(s,d){
     for(const e of S.enemies){if(e.dead)continue;const u=Math.max(0,Math.min(1,((e.x-t.x)*dx+(e.y-t.y)*dy)/(dx*dx+dy*dy)));if(Math.hypot(t.x+dx*u-e.x,t.y+dy*u-e.y)<=14+3*rk('pierce1')){hurt(e);burst(e.x,e.y,d.color,4,70,.3)}}
     addFx({k:'bolt',x:t.x+Math.cos(a)*20,y:t.y+Math.sin(a)*20,x2:t.x+dx,y2:t.y+dy,life:.22,c:d.color,w:6,jit:0});return}
   if(d.splash){for(const e of S.enemies)if(!e.dead&&Math.hypot(e.x-tx,e.y-ty)<=sp)hurt(e);addFx({k:'ring',x:tx,y:ty,r:sp,life:.4,c:d.color});burst(tx,ty,d.color,12,120,.5)}
-  else{hurt(s.target);burst(tx,ty,d.color,4,70,.3)}
+  else if(!s.target.dead){hurt(s.target);burst(tx,ty,d.color,4,70,.3)}
 }
-function gameOver(win){S.over=true;saveGame(true);$('overT').innerHTML=win?I.crown+' Победа!':'Поражение';$('over').style.display='flex'}
+function gameOver(win){S.over=true;autoWaves=false;saveGame(true);$('overT').innerHTML=(win?I.crown+' Победа!':'Поражение')+`<div style="font-size:16px;font-weight:normal;margin-top:6px;color:#d8dfd2">Дойдено до волны ${S.wave} · Выпало находок: ${S.drops}</div>`;$('over').style.display='flex'}
 
 // ===== ВИЗУАЛ: спрайты, эффекты, ландшафт =====
 const W=COLS*CELL,H=ROWS*CELL,DPR=Math.min(2,window.devicePixelRatio||1);
@@ -1051,9 +1103,10 @@ const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 const dot=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 const canMerge=(a,b)=>!!a&&!!b&&a!==b&&S.towers.includes(a)&&S.towers.includes(b)&&a.type===b.type&&a.lvl===b.lvl&&a.lvl<maxLvl();
 function levelUp(t){t.lvl++;t.dmg*=MERGE_DMG*(1+.06*rk('forge1'));t.range*=MERGE_RANGE*(1+.04*rk('forge2'));t.born=performance.now()/1000;
+  if(Math.random()<.08*rk('forge4')){S.inv[t.type]=(S.inv[t.type]||0)+1;FOUND[t.type]=1;addFx({k:'txt',x:t.x,y:t.y-42,txt:'+1 '+TOWERS[t.type].name,c:'#d49a5a',life:1.1,vy:-24})}
   addFx({k:'ring',x:t.x,y:t.y,r:46,life:.5,c:RARITY[TOWERS[t.type].rarity].c});burst(t.x,t.y,'#ffd24a',16,130,.6);
   addFx({k:'txt',x:t.x,y:t.y-24,txt:'Ур.'+t.lvl+'!',c:'#ffd24a',life:1,vy:-24})}
-function mergeTowers(a,b){S.towers=S.towers.filter(x=>x!==a);if(Math.random()<.08*rk('forge4')){S.inv[a.type]=(S.inv[a.type]||0)+1;addFx({k:'txt',x:b.x,y:b.y-40,txt:'+1 башня',c:'#d49a5a',life:1,vy:-24})}levelUp(b);S.sel=b;S.merge=null}
+function mergeTowers(a,b){S.towers=S.towers.filter(x=>x!==a);levelUp(b);S.sel=b;S.merge=null}
 function hurtHud(){const l=$('lives').parentNode;l.classList.remove('hurt');void l.offsetWidth;l.classList.add('hurt')}
 function muzzle(t){const mx=t.x+Math.cos(t.a)*24,my=t.y+Math.sin(t.a)*24;
   if(t.type==='cannon'){burst(mx,my,'#6a625c',6,50,.6);burst(mx,my,'#ffb04a',4,110,.2)}
@@ -1335,11 +1388,14 @@ function drawEnemy(e){
   for(const s of[-1,1]){dot(ctx,ex+s*3.5,ey-1,e.type==='fast'?2:3,'#fff');dot(ctx,ex+s*3.5+Math.cos(a)*1.2,ey-1+Math.sin(a)*1.2,1.4,'#111')}
   if(e.boss){const P=new Path2D('M-9 7V-4L-4 1L0-8L4 1L9-4V7Z');ctx.save();ctx.translate(0,-r-5);ctx.fillStyle='#ffd24a';ctx.strokeStyle='rgba(60,40,0,.8)';ctx.lineWidth=1.6;ctx.fill(P);ctx.stroke(P);ctx.restore()}
   ctx.restore();
+  if(e.sprint>0){ctx.strokeStyle='rgba(255,140,40,'+(.55+.3*Math.sin(T*14))+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(e.x,e.y,r+4,0,7);ctx.stroke()}
   const p=Math.max(0,e.hp/e.max);
-  if(p<1||e.boss){const w=e.boss?64:26,by=e.y-r-(e.boss?26:10);ctx.fillStyle='rgba(0,0,0,.6)';rr(ctx,e.x-w/2-1,by-1,w+2,6,3);ctx.fill();ctx.fillStyle=p>.5?'#6fd36f':p>.25?'#e8c040':'#e45a4a';rr(ctx,e.x-w/2,by,Math.max(2,w*p),4,2);ctx.fill()}
-  if(e.boss){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(d.name,e.x,e.y-r-30);ctx.fillStyle='#fff';ctx.fillText(d.name,e.x,e.y-r-30);ctx.textAlign='left'}
+  if(p<1||e.boss||e.shield>0){const w=e.boss?64:26,by=e.y-r-(e.boss?26:10);ctx.fillStyle='rgba(0,0,0,.6)';rr(ctx,e.x-w/2-1,by-1,w+2,6,3);ctx.fill();ctx.fillStyle=p>.5?'#6fd36f':p>.25?'#e8c040':'#e45a4a';rr(ctx,e.x-w/2,by,Math.max(2,w*p),4,2);ctx.fill();
+    if(e.shield>0){const sp=Math.min(1,e.shield/(e.max*.2));ctx.fillStyle='rgba(0,0,0,.6)';rr(ctx,e.x-w/2-1,by-6,w+2,5,2);ctx.fill();ctx.fillStyle='#7ee8ff';rr(ctx,e.x-w/2,by-5,Math.max(2,w*sp),3,1.5);ctx.fill()}}
+  if(e.boss){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(d.name,e.x,e.y-r-(e.shield>0?35:30));ctx.fillStyle='#fff';ctx.fillText(d.name,e.x,e.y-r-(e.shield>0?35:30));ctx.textAlign='left'}
   if(e.shield>0){ctx.strokeStyle='rgba(150,230,255,'+(.6+.3*Math.sin(T*8))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,r+5,0,7);ctx.stroke()}
   if(e.slow>0)for(let i=0;i<3;i++){const q=T*3+i*2.1;dot(ctx,e.x+Math.cos(q)*(r+3),e.y+Math.sin(q)*(r+3),1.8,'#e6fbff')}
+  if(e.stun>0){ctx.strokeStyle='#ffe97a';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(e.x,e.y,r+2,0,7);ctx.stroke();for(let i=0;i<3;i++){const q=T*7+i*2.09;dot(ctx,e.x+Math.cos(q)*8,e.y-r-4+Math.sin(q)*3,1.9,'#ffe97a')}}
 }
 
 function draw(){
@@ -1347,28 +1403,36 @@ function draw(){
   if(dirty){terrain=buildTerrain();dirty=false}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(terrain,0,0,W,H);
   roadKind.forEach((kd,key)=>{const q=key.split(',').map(Number);drawRoadKind(ctx,kd,q[0]*CELL+CELL/2,q[1]*CELL+CELL/2,true)});
-  starts.forEach(s=>portal(s));castle(end);
+  if(MAPT[S.build]&&pathsOk&&paths.length){ctx.save();ctx.strokeStyle='rgba(255,240,180,.35)';ctx.lineWidth=2.5;ctx.setLineDash([5,6]);ctx.lineDashOffset=-T*18;for(const p of paths){ctx.beginPath();p.forEach((pt,i)=>ctx[i?'lineTo':'moveTo'](pt.x,pt.y));ctx.stroke()}ctx.restore()}
+  starts.forEach(s=>{portal(s);if(!pathsOk){const sx=s[0]*CELL+24,sy=s[1]*CELL+24,ok=paths.some(p=>p[0].x===sx&&p[0].y===sy);if(!ok){ctx.strokeStyle=`rgba(255,80,70,${.55+.4*Math.sin(T*6)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx,sy,23,0,7);ctx.stroke()}}});castle(end);
   for(const tr of S.trapsOn){drawTrap(tr.k,tr.x,tr.y,tr);
     if(S.build===tr.k&&tr.lvl<maxLvl()&&(S.traps[tr.k]||0)>=tr.lvl){ctx.strokeStyle=`rgba(255,220,90,${.65+.35*Math.sin(T*8)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(tr.x,tr.y,27,0,7);ctx.stroke()}
     if(S.selT===tr){ctx.strokeStyle=`rgba(255,255,255,${.6+.3*Math.sin(T*6)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(tr.x,tr.y,26+Math.sin(T*6),0,7);ctx.stroke()}}
   for(const e of S.enemies)drawEnemy(e);
   for(const t of S.towers){
+    if(TOWERS[t.type].field){ctx.save();ctx.fillStyle='rgba(127,224,192,.06)';ctx.strokeStyle='rgba(127,224,192,.22)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(t.x,t.y,t.range*rMul(),0,7);ctx.fill();ctx.stroke();ctx.restore()}
     const p=Math.min(1,(T-(t.born||0))/.3),sc=p<1?1+2.70158*Math.pow(p-1,3)+1.70158*Math.pow(p-1,2):1;
     if(sc!==1){ctx.save();ctx.translate(t.x,t.y);ctx.scale(sc,sc);ctx.translate(-t.x,-t.y)}
     drawTower(t.type,t.x,t.y,t.a||0,t.rec||0,t.lvl);
     if(sc!==1)ctx.restore();
+    if((t.buff||1)>1){dot(ctx,t.x-13,t.y-13,4.2,'#e04a5a');ctx.strokeStyle='#ffe9a0';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(t.x-15.5,t.y-13);ctx.lineTo(t.x-10.5,t.y-13);ctx.moveTo(t.x-13,t.y-15.5);ctx.lineTo(t.x-13,t.y-10.5);ctx.stroke()}
     if(S.build===t.type&&t.lvl<maxLvl()&&(S.inv[S.build]||0)>=t.lvl){ctx.strokeStyle=`rgba(255,220,90,${.65+.35*Math.sin(T*8)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,27,0,7);ctx.stroke()}
     if(S.sel===t){ctx.strokeStyle=`rgba(255,255,255,${.6+.3*Math.sin(T*6)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(t.x,t.y,24+Math.sin(T*6),0,7);ctx.stroke()}
   }
   for(const s of S.shots){
-    const k=s.t.type,a=Math.atan2(s.target.y-s.y,s.target.x-s.x),c=TOWERS[k].color;
-    (s.tr||[]).forEach((p,i,A)=>dot(ctx,p.x,p.y,k==='arrow'||k==='sniper'?1.2:1+i*.5,c+Math.round(i/A.length*90+10).toString(16).padStart(2,'0')));
+    const k=s.t.type,tx=s.tx!==undefined?s.tx:s.target.x,ty=s.ty!==undefined?s.ty:s.target.y,a=Math.atan2(ty-s.y,tx-s.x),c=TOWERS[k].color;
+    (s.tr||[]).forEach((p,i,A)=>dot(ctx,p.x,p.y,k==='arrow'||k==='sniper'||k==='ballista'?1.2:1+i*.5,c+Math.round(i/A.length*90+10).toString(16).padStart(2,'0')));
     ctx.save();ctx.translate(s.x,s.y);ctx.rotate(a);ctx.lineCap='round';
-    if(k==='arrow'){ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(6,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(5,-3);ctx.lineTo(5,3);ctx.fill()}
+    if(k==='arrow'||k==='ballista'){const sc=k==='ballista'?1.35:1;ctx.scale(sc,sc);ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(6,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(5,-3);ctx.lineTo(5,3);ctx.fill()}
     else if(k==='sniper'){ctx.strokeStyle='#e3c8ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(6,0);ctx.stroke()}
-    else if(k==='dragon'){const g=ctx.createRadialGradient(0,0,1,0,0,12);g.addColorStop(0,'#fff6b0');g.addColorStop(.4,'#ff8a2a');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.fillRect(-14,-14,28,28)}
-    else if(k==='frost'){dot(ctx,0,0,5,'rgba(120,210,245,.35)');dot(ctx,0,0,3,'#e6fbff')}
-    else if(k==='cannon'||k==='mortar'){dot(ctx,0,0,5,'#2b2320');dot(ctx,-1.5,-1.5,1.8,'#777')}else{dot(ctx,0,0,5,c+'88');dot(ctx,0,0,3,c);dot(ctx,0,0,1.4,'#fff')}
+    else if(k==='dragon'||k==='phoenix'){const g=ctx.createRadialGradient(0,0,1,0,0,12);g.addColorStop(0,'#fff6b0');g.addColorStop(.4,k==='phoenix'?'#ffb02a':'#ff8a2a');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.fillRect(-14,-14,28,28)}
+    else if(k==='frost'||k==='blizzard'){dot(ctx,0,0,k==='blizzard'?7:5,'rgba(120,210,245,.35)');dot(ctx,0,0,k==='blizzard'?4:3,'#e6fbff')}
+    else if(k==='cannon'||k==='mortar'){dot(ctx,0,0,k==='mortar'?6.5:5,'#2b2320');dot(ctx,-1.5,-1.5,2,'#777')}
+    else if(k==='vortex'){dot(ctx,0,0,7,'rgba(125,107,255,.45)');dot(ctx,0,0,3.5,'#e6dcff')}
+    else if(k==='banker'){dot(ctx,0,0,4.5,'#ffe58a');dot(ctx,0,0,2.2,'#c47f12')}
+    else if(k==='drill'){ctx.fillStyle='#d5dce6';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-5,-3.5);ctx.lineTo(-5,3.5);ctx.closePath();ctx.fill()}
+    else if(k==='hammer'){ctx.rotate(T*18);ctx.fillStyle='#9aa0aa';rr(ctx,-4,-6,8,12,2);ctx.fill()}
+    else{dot(ctx,0,0,5,c+'88');dot(ctx,0,0,3,c);dot(ctx,0,0,1.4,'#fff')}
     ctx.restore();
   }
   for(const f of S.fx){
@@ -1390,13 +1454,14 @@ function draw(){
     if(ok){ctx.globalAlpha=.6;drawTower(S.build,hx,hy,0,0,0);ctx.globalAlpha=1}
     ring(hx,hy,TOWERS[S.build].range*rMul());
   }
-  if(h&&MAPT[S.build]){ctx.fillStyle='rgba(255,255,255,.3)';rr(ctx,h.cx*CELL+2,h.cy*CELL+2,CELL-4,CELL-4,8);ctx.fill()}
+  if(h&&MAPT[S.build]&&h.cx>=0&&h.cy>=0&&h.cx<COLS&&h.cy<ROWS){ctx.fillStyle='rgba(255,255,255,.3)';rr(ctx,h.cx*CELL+2,h.cy*CELL+2,CELL-4,CELL-4,8);ctx.fill()}
   if(TRAPS[S.build]){
     const free=(x,y)=>pathCells.has(x+','+y)&&!S.trapsOn.some(t=>t.cx===x&&t.cy===y)&&!starts.some(s=>s[0]===x&&s[1]===y)&&!(end&&end[0]===x&&end[1]===y);
     pathCells.forEach(q=>{const [x,y]=q.split(',').map(Number);if(!free(x,y))return;ctx.strokeStyle=`rgba(255,230,120,${.35+.25*Math.sin(T*5)})`;ctx.lineWidth=2;rr(ctx,x*CELL+6,y*CELL+6,CELL-12,CELL-12,8);ctx.stroke()});
-    if(h&&free(h.cx,h.cy)){const hx=h.cx*CELL+CELL/2,hy=h.cy*CELL+CELL/2;ctx.globalAlpha=.7;drawTrap(S.build,hx,hy,{cd:0});ctx.globalAlpha=1;ring(hx,hy,TRAPS[S.build].r+6)}
+    if(h&&free(h.cx,h.cy)){const d=TRAPS[S.build],hx=h.cx*CELL+CELL/2,hy=h.cy*CELL+CELL/2,rm=1+.08*rk('trapr');ctx.globalAlpha=.7;drawTrap(S.build,hx,hy,{cd:0});ctx.globalAlpha=1;ring(hx,hy,d.r*rm);if(d.splash)ring(hx,hy,d.splash*rm)}
   }
   if(S.sel)ring(S.sel.x,S.sel.y,S.sel.range*rMul());
+  if(S.selT&&S.trapsOn.includes(S.selT)){const d=TRAPS[S.selT.k],rm=S.selT.rm*(1+.08*rk('trapr'));ring(S.selT.x,S.selT.y,d.r*rm);if(d.splash)ring(S.selT.x,S.selT.y,d.splash*rm)}
   for(let i=0;i<14;i++){const x=(hs(i,1)*W+Math.sin(T*.3+i)*30+W)%W,y=(hs(i,2)*H+Math.cos(T*.4+i*2)*20+H)%H;dot(ctx,x,y,1.8,`rgba(230,255,150,${.25+.25*Math.sin(T*2+i)})`)}
   for(let i=0;i<3;i++){const cx=((T*14+i*330)%(W+300))-150,cy=90+i*150+Math.sin(T*.2+i)*20,g=ctx.createRadialGradient(cx,cy,10,cx,cy,110);g.addColorStop(0,'rgba(0,20,0,.13)');g.addColorStop(1,'rgba(0,20,0,0)');ctx.fillStyle=g;ctx.fillRect(cx-120,cy-120,240,240)}
   if(!vig){vig=ctx.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.62);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.38)')}
@@ -1420,7 +1485,7 @@ function draw(){
     ctx.globalAlpha=a;ctx.font='bold 38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';
     const bx=W/2-(1-sl)*120;ctx.strokeText(bn.txt,bx,H/2);ctx.fillStyle='#ffe9a0';ctx.fillText(bn.txt,bx,H/2);ctx.globalAlpha=1;
   }
-  if(S.paused){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.font='bold 44px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText('Пауза',W/2-40,H/2);rr(ctx,W/2-104,H/2-20,14,40,4);ctx.fill();rr(ctx,W/2-82,H/2-20,14,40,4);ctx.fill()}
+  if(S.paused){ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';rr(ctx,W/2-96,H/2-20,14,40,4);ctx.fill();rr(ctx,W/2-74,H/2-20,14,40,4);ctx.fill();ctx.font='bold 44px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Пауза',W/2-42,H/2+2);ctx.restore()}
 }
 function ring(x,y,r){ctx.fillStyle='rgba(255,255,255,.08)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.lineDashOffset=-T*12;ctx.stroke();ctx.setLineDash([])}
 
@@ -1493,10 +1558,11 @@ function applySave(d){ // сначала всё проверяем во врем
     const en=Array.isArray(d.en)&&inG(d.en[0],d.en[1])?[d.en[0],d.en[1]]:null;map={pc,rkd,st,en}}
   // ---- применяем ----
   KN.have=kn;for(const k in FOUND)delete FOUND[k];for(const k of d.fd||[])if(typeof k==='string')FOUND[k]=1;
+  for(const t of tw)FOUND[t.type]=1;for(const t of tp)FOUND[t.k]=1;
   S.inv=inv;S.traps=tr;S.rks=rks;S.spk=spk;S.roads=Math.floor(num(d.rd,0));S.drops=Math.floor(num(d.dr,0));
   S.gold=Math.floor(num(d.g,100));S.wave=Math.floor(num(d.w,0));S.towers=tw;S.trapsOn=tp;S.lives=Math.max(1,Math.min(maxLives(),Math.floor(num(d.l,maxLives()))));
-  if(map){pathCells.clear();for(const k of map.pc)pathCells.add(k);roadKind.clear();for(const [k,v] of map.rkd)roadKind.set(k,v);starts=map.st;end=map.en}
-  S.build=null;S.sel=null;recompute();ui();
+  if(map){pathCells.clear();for(const k of map.pc)pathCells.add(k);roadKind.clear();for(const [k,v] of map.rkd)roadKind.set(k,v);starts=map.st;end=map.en;for(const s of starts)FOUND['sp_'+(s[2]||'base')]=1;for(const [,v] of map.rkd)FOUND['rk_'+v]=1}
+  S.build=null;S.sel=null;S.selT=null;recompute();ui();
 }
 async function bootSave(){
   let loc=null,cl=null;
@@ -1615,7 +1681,7 @@ $('turnGo').onclick=goLandscape;
 $('turnStay').onclick=()=>{portraitOk=true;updateTurn()};
 function fit(){viewReset();const k=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px';document.body.classList.toggle('portrait',innerHeight>innerWidth);updateTurn();document.documentElement.style.setProperty('--mapb',(cv.offsetTop+cv.offsetHeight)+'px');drawBg()}
 addEventListener('resize',fit);addEventListener('orientationchange',fit);fit();
-defaultMap();reset();bootSave().catch(e=>{console.warn(e);bootDone=true}).then(()=>requestAnimationFrame(loop));
+defaultMap();reset();draw();bootSave().catch(e=>{console.warn(e);bootDone=true}).then(()=>requestAnimationFrame(loop));
 </script>
 </body>
 </html>
